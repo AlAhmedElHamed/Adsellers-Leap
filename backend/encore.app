@@ -1,0 +1,1 @@
+{"id": "adsellers-platform-aosi", "lang": "typescript"}

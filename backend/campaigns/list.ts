@@ -1,0 +1,60 @@
+import { api } from "encore.dev/api";
+import { Query } from "encore.dev/api";
+import { campaignsDB } from "./db";
+import type { Campaign, CampaignPlatform, CampaignStatus } from "./types";
+
+export interface ListCampaignsRequest {
+  platform?: Query<CampaignPlatform>;
+  status?: Query<CampaignStatus>;
+  limit?: Query<number>;
+  offset?: Query<number>;
+}
+
+export interface ListCampaignsResponse {
+  campaigns: Campaign[];
+  total: number;
+}
+
+// Retrieves all campaigns with optional filtering.
+export const list = api<ListCampaignsRequest, ListCampaignsResponse>(
+  { expose: true, method: "GET", path: "/campaigns" },
+  async (req) => {
+    const limit = req.limit || 50;
+    const offset = req.offset || 0;
+    
+    let whereClause = "";
+    const params: any[] = [];
+    let paramIndex = 1;
+    
+    if (req.platform) {
+      whereClause += `WHERE platform = $${paramIndex}`;
+      params.push(req.platform);
+      paramIndex++;
+    }
+    
+    if (req.status) {
+      whereClause += whereClause ? ` AND status = $${paramIndex}` : `WHERE status = $${paramIndex}`;
+      params.push(req.status);
+      paramIndex++;
+    }
+    
+    const campaigns = await campaignsDB.rawQueryAll<Campaign>(
+      `SELECT id, name, platform, status, budget, spent, start_date as "startDate", end_date as "endDate", 
+              target_audience as "targetAudience", created_at as "createdAt", updated_at as "updatedAt"
+       FROM campaigns ${whereClause}
+       ORDER BY created_at DESC
+       LIMIT $${paramIndex} OFFSET $${paramIndex + 1}`,
+      ...params, limit, offset
+    );
+    
+    const totalResult = await campaignsDB.rawQueryRow<{ count: number }>(
+      `SELECT COUNT(*) as count FROM campaigns ${whereClause}`,
+      ...params
+    );
+    
+    return {
+      campaigns,
+      total: totalResult?.count || 0
+    };
+  }
+);
