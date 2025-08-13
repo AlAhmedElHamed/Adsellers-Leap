@@ -7,6 +7,7 @@ import Campaigns from "./pages/Campaigns";
 import CampaignDetails from "./pages/CampaignDetails";
 import Leads from "./pages/Leads";
 import Analytics from "./pages/Analytics";
+import Team from "./pages/Team";
 import Settings from "./pages/Settings";
 
 const queryClient = new QueryClient();
@@ -22,6 +23,7 @@ export default function App() {
             <Route path="/campaigns/:id" element={<CampaignDetails />} />
             <Route path="/leads" element={<Leads />} />
             <Route path="/analytics" element={<Analytics />} />
+            <Route path="/team" element={<Team />} />
             <Route path="/settings" element={<Settings />} />
           </Routes>
         </Layout>

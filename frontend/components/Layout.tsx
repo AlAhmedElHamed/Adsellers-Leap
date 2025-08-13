@@ -8,7 +8,8 @@ import {
   TrendingUp, 
   Menu,
   Search,
-  Settings
+  Settings,
+  UserCheck
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +29,7 @@ const navigation = [
   { name: "Campaigns", href: "/campaigns", icon: Target },
   { name: "Leads", href: "/leads", icon: Users },
   { name: "Analytics", href: "/analytics", icon: TrendingUp },
+  { name: "Team", href: "/team", icon: UserCheck },
   { name: "Settings", href: "/settings", icon: Settings },
 ];
 
