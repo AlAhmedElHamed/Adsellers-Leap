@@ -40,7 +40,15 @@ export const analyzeCampaign = api<AnalyzeCampaignRequest, AnalyzeCampaignRespon
       cpm: number;
       recordedAt: Date;
     }>`
-      SELECT impressions, clicks, conversions, cost, ctr, cpc, cpm, recorded_at as "recordedAt"
+      SELECT 
+        impressions::BIGINT,
+        clicks::BIGINT,
+        conversions::BIGINT,
+        cost::DOUBLE PRECISION,
+        ctr::DOUBLE PRECISION,
+        cpc::DOUBLE PRECISION,
+        cpm::DOUBLE PRECISION,
+        recorded_at as "recordedAt"
       FROM campaign_metrics
       WHERE campaign_id = ${req.campaignId}
       ORDER BY recorded_at DESC

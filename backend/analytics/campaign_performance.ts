@@ -70,13 +70,13 @@ export const getCampaignPerformance = api<CampaignPerformanceRequest, CampaignPe
     const metrics = await analyticsDB.rawQueryAll<PerformanceMetric>(
       `SELECT 
         DATE(recorded_at) as date,
-        SUM(impressions) as impressions,
-        SUM(clicks) as clicks,
-        SUM(conversions) as conversions,
-        SUM(cost) as cost,
-        AVG(ctr) as ctr,
-        AVG(cpc) as cpc,
-        AVG(cpm) as cpm
+        SUM(impressions)::BIGINT as impressions,
+        SUM(clicks)::BIGINT as clicks,
+        SUM(conversions)::BIGINT as conversions,
+        SUM(cost)::DOUBLE PRECISION as cost,
+        AVG(ctr)::DOUBLE PRECISION as ctr,
+        AVG(cpc)::DOUBLE PRECISION as cpc,
+        AVG(cpm)::DOUBLE PRECISION as cpm
       FROM campaign_metrics
       WHERE campaign_id = $1 ${dateFilter}
       GROUP BY DATE(recorded_at)
@@ -94,13 +94,13 @@ export const getCampaignPerformance = api<CampaignPerformanceRequest, CampaignPe
       averageCpm: number;
     }>(
       `SELECT 
-        COALESCE(SUM(impressions), 0) as "totalImpressions",
-        COALESCE(SUM(clicks), 0) as "totalClicks",
-        COALESCE(SUM(conversions), 0) as "totalConversions",
-        COALESCE(SUM(cost), 0) as "totalCost",
-        COALESCE(AVG(ctr), 0) as "averageCtr",
-        COALESCE(AVG(cpc), 0) as "averageCpc",
-        COALESCE(AVG(cpm), 0) as "averageCpm"
+        COALESCE(SUM(impressions), 0)::BIGINT as "totalImpressions",
+        COALESCE(SUM(clicks), 0)::BIGINT as "totalClicks",
+        COALESCE(SUM(conversions), 0)::BIGINT as "totalConversions",
+        COALESCE(SUM(cost), 0)::DOUBLE PRECISION as "totalCost",
+        COALESCE(AVG(NULLIF(ctr, 0)), 0)::DOUBLE PRECISION as "averageCtr",
+        COALESCE(AVG(NULLIF(cpc, 0)), 0)::DOUBLE PRECISION as "averageCpc",
+        COALESCE(AVG(NULLIF(cpm, 0)), 0)::DOUBLE PRECISION as "averageCpm"
       FROM campaign_metrics
       WHERE campaign_id = $1 ${dateFilter}`,
       ...params

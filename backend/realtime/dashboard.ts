@@ -70,16 +70,16 @@ export const getRealTimeMetrics = api<void, RealTimeDashboardResponse>(
       spendVelocity: number;
     }>`
       SELECT 
-        COUNT(DISTINCT c.id) as "totalCampaigns",
-        COUNT(DISTINCT CASE WHEN c.status = 'active' THEN c.id END) as "activeCampaigns",
-        COALESCE(SUM(c.spent), 0) as "totalSpent",
-        COALESCE(SUM(cm.impressions), 0) as "totalImpressions",
-        COALESCE(SUM(cm.clicks), 0) as "totalClicks",
-        COALESCE(SUM(cm.conversions), 0) as "totalConversions",
-        COALESCE(AVG(cm.ctr), 0) as "averageCtr",
-        COALESCE(AVG(cm.cpc), 0) as "averageCpc",
-        COALESCE(AVG(cm.cpm), 0) as "averageCpm",
-        COALESCE(SUM(CASE WHEN cm.recorded_at >= NOW() - INTERVAL '24 hours' THEN cm.cost ELSE 0 END), 0) as "spendVelocity"
+        COUNT(DISTINCT c.id)::INTEGER as "totalCampaigns",
+        COUNT(DISTINCT CASE WHEN c.status = 'active' THEN c.id END)::INTEGER as "activeCampaigns",
+        COALESCE(SUM(c.spent), 0)::DOUBLE PRECISION as "totalSpent",
+        COALESCE(SUM(cm.impressions), 0)::BIGINT as "totalImpressions",
+        COALESCE(SUM(cm.clicks), 0)::BIGINT as "totalClicks",
+        COALESCE(SUM(cm.conversions), 0)::BIGINT as "totalConversions",
+        COALESCE(AVG(NULLIF(cm.ctr, 0)), 0)::DOUBLE PRECISION as "averageCtr",
+        COALESCE(AVG(NULLIF(cm.cpc, 0)), 0)::DOUBLE PRECISION as "averageCpc",
+        COALESCE(AVG(NULLIF(cm.cpm, 0)), 0)::DOUBLE PRECISION as "averageCpm",
+        COALESCE(SUM(CASE WHEN cm.recorded_at >= NOW() - INTERVAL '24 hours' THEN cm.cost ELSE 0 END), 0)::DOUBLE PRECISION as "spendVelocity"
       FROM campaigns c
       LEFT JOIN campaign_metrics cm ON c.id = cm.campaign_id
     `;
@@ -108,23 +108,23 @@ export const getRealTimeMetrics = api<void, RealTimeDashboardResponse>(
         c.name as "campaignName",
         c.platform,
         c.status,
-        c.budget,
-        c.spent,
-        COALESCE(SUM(cm.impressions), 0) as impressions,
-        COALESCE(SUM(cm.clicks), 0) as clicks,
-        COALESCE(SUM(cm.conversions), 0) as conversions,
-        COALESCE(AVG(cm.ctr), 0) as ctr,
-        COALESCE(AVG(cm.cpc), 0) as cpc,
-        COALESCE(AVG(cm.cpm), 0) as cpm,
+        c.budget::DOUBLE PRECISION,
+        c.spent::DOUBLE PRECISION,
+        COALESCE(SUM(cm.impressions), 0)::BIGINT as impressions,
+        COALESCE(SUM(cm.clicks), 0)::BIGINT as clicks,
+        COALESCE(SUM(cm.conversions), 0)::BIGINT as conversions,
+        COALESCE(AVG(NULLIF(cm.ctr, 0)), 0)::DOUBLE PRECISION as ctr,
+        COALESCE(AVG(NULLIF(cm.cpc, 0)), 0)::DOUBLE PRECISION as cpc,
+        COALESCE(AVG(NULLIF(cm.cpm, 0)), 0)::DOUBLE PRECISION as cpm,
         CASE 
           WHEN SUM(cm.clicks) > 0 THEN (SUM(cm.conversions)::DOUBLE PRECISION / SUM(cm.clicks)) * 100
           ELSE 0 
         END as "conversionRate",
-        COALESCE(SUM(CASE WHEN cm.recorded_at >= NOW() - INTERVAL '24 hours' THEN cm.cost ELSE 0 END), 0) as "spendVelocity",
+        COALESCE(SUM(CASE WHEN cm.recorded_at >= NOW() - INTERVAL '24 hours' THEN cm.cost ELSE 0 END), 0)::DOUBLE PRECISION as "spendVelocity",
         CASE 
           WHEN c.budget > 0 THEN (c.spent / c.budget) * 100
           ELSE 0 
-        END as "budgetUtilization"
+        END::DOUBLE PRECISION as "budgetUtilization"
       FROM campaigns c
       LEFT JOIN campaign_metrics cm ON c.id = cm.campaign_id
       WHERE c.status = 'active'
@@ -142,7 +142,7 @@ export const getRealTimeMetrics = api<void, RealTimeDashboardResponse>(
     const hourlySpend = await campaignsDB.queryAll<{ hour: string; spend: number }>`
       SELECT 
         TO_CHAR(DATE_TRUNC('hour', recorded_at), 'HH24:MI') as hour,
-        COALESCE(SUM(cost), 0) as spend
+        COALESCE(SUM(cost), 0)::DOUBLE PRECISION as spend
       FROM campaign_metrics
       WHERE recorded_at >= NOW() - INTERVAL '24 hours'
       GROUP BY DATE_TRUNC('hour', recorded_at)
@@ -153,7 +153,7 @@ export const getRealTimeMetrics = api<void, RealTimeDashboardResponse>(
     const hourlyConversions = await campaignsDB.queryAll<{ hour: string; conversions: number }>`
       SELECT 
         TO_CHAR(DATE_TRUNC('hour', recorded_at), 'HH24:MI') as hour,
-        COALESCE(SUM(conversions), 0) as conversions
+        COALESCE(SUM(conversions), 0)::BIGINT as conversions
       FROM campaign_metrics
       WHERE recorded_at >= NOW() - INTERVAL '24 hours'
       GROUP BY DATE_TRUNC('hour', recorded_at)
@@ -169,9 +169,9 @@ export const getRealTimeMetrics = api<void, RealTimeDashboardResponse>(
     }>`
       SELECT 
         c.platform,
-        COALESCE(SUM(cm.cost), 0) as spend,
-        COALESCE(SUM(cm.conversions), 0) as conversions,
-        COALESCE(AVG(cm.ctr), 0) as ctr
+        COALESCE(SUM(cm.cost), 0)::DOUBLE PRECISION as spend,
+        COALESCE(SUM(cm.conversions), 0)::BIGINT as conversions,
+        COALESCE(AVG(NULLIF(cm.ctr, 0)), 0)::DOUBLE PRECISION as ctr
       FROM campaigns c
       LEFT JOIN campaign_metrics cm ON c.id = cm.campaign_id
       WHERE cm.recorded_at >= NOW() - INTERVAL '24 hours'
@@ -205,23 +205,23 @@ export const getCampaignRealTimeMetrics = api<CampaignRealTimeRequest, CampaignR
         c.name as "campaignName",
         c.platform,
         c.status,
-        c.budget,
-        c.spent,
-        COALESCE(SUM(cm.impressions), 0) as impressions,
-        COALESCE(SUM(cm.clicks), 0) as clicks,
-        COALESCE(SUM(cm.conversions), 0) as conversions,
-        COALESCE(AVG(cm.ctr), 0) as ctr,
-        COALESCE(AVG(cm.cpc), 0) as cpc,
-        COALESCE(AVG(cm.cpm), 0) as cpm,
+        c.budget::DOUBLE PRECISION,
+        c.spent::DOUBLE PRECISION,
+        COALESCE(SUM(cm.impressions), 0)::BIGINT as impressions,
+        COALESCE(SUM(cm.clicks), 0)::BIGINT as clicks,
+        COALESCE(SUM(cm.conversions), 0)::BIGINT as conversions,
+        COALESCE(AVG(NULLIF(cm.ctr, 0)), 0)::DOUBLE PRECISION as ctr,
+        COALESCE(AVG(NULLIF(cm.cpc, 0)), 0)::DOUBLE PRECISION as cpc,
+        COALESCE(AVG(NULLIF(cm.cpm, 0)), 0)::DOUBLE PRECISION as cpm,
         CASE 
           WHEN SUM(cm.clicks) > 0 THEN (SUM(cm.conversions)::DOUBLE PRECISION / SUM(cm.clicks)) * 100
           ELSE 0 
         END as "conversionRate",
-        COALESCE(SUM(CASE WHEN cm.recorded_at >= NOW() - INTERVAL '24 hours' THEN cm.cost ELSE 0 END), 0) as "spendVelocity",
+        COALESCE(SUM(CASE WHEN cm.recorded_at >= NOW() - INTERVAL '24 hours' THEN cm.cost ELSE 0 END), 0)::DOUBLE PRECISION as "spendVelocity",
         CASE 
           WHEN c.budget > 0 THEN (c.spent / c.budget) * 100
           ELSE 0 
-        END as "budgetUtilization"
+        END::DOUBLE PRECISION as "budgetUtilization"
       FROM campaigns c
       LEFT JOIN campaign_metrics cm ON c.id = cm.campaign_id
       WHERE c.id = ${req.campaignId}

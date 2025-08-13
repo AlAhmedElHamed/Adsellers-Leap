@@ -107,13 +107,13 @@ async function executeRule(rule: AutomationRule): Promise<ExecutionResult> {
         cpm: number;
       }>`
         SELECT 
-          COALESCE(SUM(impressions), 0) as impressions,
-          COALESCE(SUM(clicks), 0) as clicks,
-          COALESCE(SUM(conversions), 0) as conversions,
-          COALESCE(SUM(cost), 0) as cost,
-          COALESCE(AVG(ctr), 0) as ctr,
-          COALESCE(AVG(cpc), 0) as cpc,
-          COALESCE(AVG(cpm), 0) as cpm
+          COALESCE(SUM(impressions), 0)::BIGINT as impressions,
+          COALESCE(SUM(clicks), 0)::BIGINT as clicks,
+          COALESCE(SUM(conversions), 0)::BIGINT as conversions,
+          COALESCE(SUM(cost), 0)::DOUBLE PRECISION as cost,
+          COALESCE(AVG(NULLIF(ctr, 0)), 0)::DOUBLE PRECISION as ctr,
+          COALESCE(AVG(NULLIF(cpc, 0)), 0)::DOUBLE PRECISION as cpc,
+          COALESCE(AVG(NULLIF(cpm, 0)), 0)::DOUBLE PRECISION as cpm
         FROM campaign_metrics
         WHERE campaign_id = ${campaign.id}
           AND recorded_at >= NOW() - INTERVAL '24 hours'
