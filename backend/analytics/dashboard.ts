@@ -34,14 +34,14 @@ export const getDashboard = api<void, DashboardResponse>(
   async () => {
     const metricsResult = await analyticsDB.queryRow<DashboardMetrics>`
       SELECT 
-        COUNT(*) as "totalCampaigns",
-        COUNT(CASE WHEN status = 'active' THEN 1 END) as "activeCampaigns",
-        COALESCE(SUM(spent), 0) as "totalSpent",
-        COALESCE(SUM(CASE WHEN cm.impressions IS NOT NULL THEN cm.impressions ELSE 0 END), 0) as "totalImpressions",
-        COALESCE(SUM(CASE WHEN cm.clicks IS NOT NULL THEN cm.clicks ELSE 0 END), 0) as "totalClicks",
-        COALESCE(SUM(CASE WHEN cm.conversions IS NOT NULL THEN cm.conversions ELSE 0 END), 0) as "totalConversions",
-        COALESCE(AVG(CASE WHEN cm.ctr IS NOT NULL THEN cm.ctr ELSE 0 END), 0) as "averageCtr",
-        COALESCE(AVG(CASE WHEN cm.cpc IS NOT NULL THEN cm.cpc ELSE 0 END), 0) as "averageCpc"
+        COUNT(c.id)::INTEGER as "totalCampaigns",
+        COUNT(CASE WHEN c.status = 'active' THEN 1 END)::INTEGER as "activeCampaigns",
+        COALESCE(SUM(c.spent), 0)::DOUBLE PRECISION as "totalSpent",
+        COALESCE(SUM(COALESCE(cm.impressions, 0)), 0)::BIGINT as "totalImpressions",
+        COALESCE(SUM(COALESCE(cm.clicks, 0)), 0)::BIGINT as "totalClicks",
+        COALESCE(SUM(COALESCE(cm.conversions, 0)), 0)::BIGINT as "totalConversions",
+        COALESCE(AVG(NULLIF(cm.ctr, 0)), 0)::DOUBLE PRECISION as "averageCtr",
+        COALESCE(AVG(NULLIF(cm.cpc, 0)), 0)::DOUBLE PRECISION as "averageCpc"
       FROM campaigns c
       LEFT JOIN campaign_metrics cm ON c.id = cm.campaign_id
     `;
@@ -53,8 +53,8 @@ export const getDashboard = api<void, DashboardResponse>(
     }>`
       SELECT 
         platform,
-        COUNT(*) as campaigns,
-        COALESCE(SUM(spent), 0) as spent
+        COUNT(*)::INTEGER as campaigns,
+        COALESCE(SUM(spent), 0)::DOUBLE PRECISION as spent
       FROM campaigns
       GROUP BY platform
       ORDER BY spent DESC
