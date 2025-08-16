@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import backend from "~backend/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,11 +20,12 @@ import {
   Zap
 } from "lucide-react";
 import { formatCurrency, formatNumber } from "../../utils/format";
-import CreateCampaignDialog from "../../components/CreateCampaignDialog";
+import CreateCampaignWizard from "../../components/CreateCampaignWizard";
 import OptimizationRecommendations from "../../components/OptimizationRecommendations";
 
 export default function MediaBuyerDashboard() {
-  const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [showCreateWizard, setShowCreateWizard] = useState(false);
+  const queryClient = useQueryClient();
 
   const { data: dashboardData, isLoading: dashboardLoading } = useQuery({
     queryKey: ["media-buyer-dashboard"],
@@ -90,7 +91,7 @@ export default function MediaBuyerDashboard() {
             <MessageSquare className="mr-2 h-4 w-4" />
             Support
           </Button>
-          <Button onClick={() => setShowCreateDialog(true)} className="bg-[#025964] text-white hover:bg-[#025964]/90">
+          <Button onClick={() => setShowCreateWizard(true)} className="bg-[#025964] text-white hover:bg-[#025964]/90">
             <Plus className="mr-2 h-4 w-4" />
             Create Campaign
           </Button>
@@ -159,7 +160,7 @@ export default function MediaBuyerDashboard() {
                     Create, edit, and monitor your advertising campaigns
                   </CardDescription>
                 </div>
-                <Button onClick={() => setShowCreateDialog(true)} className="bg-[#025964] text-white hover:bg-[#025964]/90">
+                <Button onClick={() => setShowCreateWizard(true)} className="bg-[#025964] text-white hover:bg-[#025964]/90">
                   <Plus className="mr-2 h-4 w-4" />
                   New Campaign
                 </Button>
@@ -178,7 +179,7 @@ export default function MediaBuyerDashboard() {
                   <p className="text-muted-foreground">No campaigns created yet</p>
                   <Button 
                     className="mt-4 bg-[#025964] text-white hover:bg-[#025964]/90" 
-                    onClick={() => setShowCreateDialog(true)}
+                    onClick={() => setShowCreateWizard(true)}
                   >
                     <Plus className="mr-2 h-4 w-4" />
                     Create Your First Campaign
@@ -411,12 +412,13 @@ export default function MediaBuyerDashboard() {
         </TabsContent>
       </Tabs>
 
-      <CreateCampaignDialog
-        open={showCreateDialog}
-        onOpenChange={setShowCreateDialog}
+      <CreateCampaignWizard
+        open={showCreateWizard}
+        onOpenChange={setShowCreateWizard}
         onSuccess={() => {
-          setShowCreateDialog(false);
-          // Refetch campaigns data
+          queryClient.invalidateQueries({ queryKey: ["media-buyer-campaigns"] });
+          queryClient.invalidateQueries({ queryKey: ["media-buyer-dashboard"] });
+          setShowCreateWizard(false);
         }}
       />
     </div>

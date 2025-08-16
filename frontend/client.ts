@@ -105,6 +105,7 @@ export interface ClientOptions {
  * Import the endpoint handlers to derive the types for the client.
  */
 import { analyzeCampaign as api_ai_analyze_analyzeCampaign } from "~backend/ai/analyze";
+import { generateCampaign as api_ai_generate_campaign_generateCampaign } from "~backend/ai/generate_campaign";
 import {
     getRecommendation as api_ai_recommendations_getRecommendation,
     listRecommendations as api_ai_recommendations_listRecommendations,
@@ -119,6 +120,7 @@ export namespace ai {
         constructor(baseClient: BaseClient) {
             this.baseClient = baseClient
             this.analyzeCampaign = this.analyzeCampaign.bind(this)
+            this.generateCampaign = this.generateCampaign.bind(this)
             this.getRecommendation = this.getRecommendation.bind(this)
             this.listRecommendations = this.listRecommendations.bind(this)
             this.updateRecommendation = this.updateRecommendation.bind(this)
@@ -131,6 +133,15 @@ export namespace ai {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/ai/analyze/${encodeURIComponent(params.campaignId)}`, {method: "POST", body: undefined})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_ai_analyze_analyzeCampaign>
+        }
+
+        /**
+         * Generates a campaign structure using AI.
+         */
+        public async generateCampaign(params: RequestType<typeof api_ai_generate_campaign_generateCampaign>): Promise<ResponseType<typeof api_ai_generate_campaign_generateCampaign>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/ai/generate-campaign`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_ai_generate_campaign_generateCampaign>
         }
 
         /**

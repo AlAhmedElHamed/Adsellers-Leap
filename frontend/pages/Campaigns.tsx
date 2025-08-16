@@ -10,13 +10,13 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Search, Filter } from "lucide-react";
 import { formatCurrency } from "../utils/format";
-import CreateCampaignDialog from "../components/CreateCampaignDialog";
+import CreateCampaignWizard from "../components/CreateCampaignWizard";
 
 export default function Campaigns() {
   const [searchTerm, setSearchTerm] = useState("");
   const [platformFilter, setPlatformFilter] = useState<CampaignPlatform | "all">("all");
   const [statusFilter, setStatusFilter] = useState<CampaignStatus | "all">("all");
-  const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [showCreateWizard, setShowCreateWizard] = useState(false);
 
   const { data: campaignsData, isLoading, refetch } = useQuery({
     queryKey: ["campaigns", platformFilter, statusFilter],
@@ -88,7 +88,7 @@ export default function Campaigns() {
             Manage your advertising campaigns across all platforms
           </p>
         </div>
-        <Button onClick={() => setShowCreateDialog(true)}>
+        <Button onClick={() => setShowCreateWizard(true)}>
           <Plus className="mr-2 h-4 w-4" />
           Create Campaign
         </Button>
@@ -192,7 +192,7 @@ export default function Campaigns() {
           {!searchTerm && platformFilter === "all" && statusFilter === "all" && (
             <Button 
               className="mt-4" 
-              onClick={() => setShowCreateDialog(true)}
+              onClick={() => setShowCreateWizard(true)}
             >
               <Plus className="mr-2 h-4 w-4" />
               Create Your First Campaign
@@ -201,12 +201,12 @@ export default function Campaigns() {
         </div>
       )}
 
-      <CreateCampaignDialog
-        open={showCreateDialog}
-        onOpenChange={setShowCreateDialog}
+      <CreateCampaignWizard
+        open={showCreateWizard}
+        onOpenChange={setShowCreateWizard}
         onSuccess={() => {
           refetch();
-          setShowCreateDialog(false);
+          setShowCreateWizard(false);
         }}
       />
     </div>
