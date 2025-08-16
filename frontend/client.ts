@@ -521,10 +521,19 @@ export namespace integrations {
 
         constructor(baseClient: BaseClient) {
             this.baseClient = baseClient
+            this.connectAllForDev = this.connectAllForDev.bind(this)
             this.disconnect = this.disconnect.bind(this)
             this.getOAuthURL = this.getOAuthURL.bind(this)
             this.listConnections = this.listConnections.bind(this)
             this.oauthCallback = this.oauthCallback.bind(this)
+        }
+
+        /**
+         * Connects all platforms for development purposes.
+         * NOTE: This endpoint should be disabled or protected in production environments.
+         */
+        public async connectAllForDev(): Promise<void> {
+            await this.baseClient.callTypedAPI(`/integrations/dev/connect-all`, {method: "POST", body: undefined})
         }
 
         /**
