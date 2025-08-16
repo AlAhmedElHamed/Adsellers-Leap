@@ -1,14 +1,16 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Eye, EyeOff, Mail, Lock, AlertCircle } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, AlertCircle, CheckCircle } from "lucide-react";
 
 export default function Login() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -16,21 +18,42 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // Check for success message from email verification or registration
+  const successMessage = location.state?.message;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setError("");
 
+    if (!email || !password) {
+      setError("Please enter both email and password.");
+      setIsLoading(false);
+      return;
+    }
+
     try {
       // Simulate login API call
       await new Promise(resolve => setTimeout(resolve, 1000));
       
-      // For demo purposes, redirect based on email domain
-      if (email.includes("admin")) {
-        window.location.href = "/";
+      // Simulate different user roles based on email
+      let redirectPath = "/";
+      
+      if (email.includes("superadmin")) {
+        redirectPath = "/";
+      } else if (email.includes("admin")) {
+        redirectPath = "/";
+      } else if (email.includes("agency")) {
+        redirectPath = "/";
+      } else if (email.includes("support")) {
+        redirectPath = "/";
       } else {
-        window.location.href = "/";
+        redirectPath = "/";
       }
+
+      // Redirect to intended page or dashboard
+      const from = location.state?.from?.pathname || redirectPath;
+      navigate(from, { replace: true });
     } catch (err) {
       setError("Invalid email or password. Please try again.");
     } finally {
@@ -60,6 +83,13 @@ export default function Login() {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
+              {successMessage && (
+                <Alert>
+                  <CheckCircle className="h-4 w-4" />
+                  <AlertDescription>{successMessage}</AlertDescription>
+                </Alert>
+              )}
+
               {error && (
                 <Alert variant="destructive">
                   <AlertCircle className="h-4 w-4" />

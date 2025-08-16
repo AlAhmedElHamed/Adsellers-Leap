@@ -1,5 +1,5 @@
-import { ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { ReactNode, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { 
   BarChart3, 
@@ -12,7 +12,9 @@ import {
   UserCheck,
   Shield,
   Database,
-  MessageSquare
+  MessageSquare,
+  LogOut,
+  User
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,15 +23,31 @@ import {
   SheetContent,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import NotificationBell from "./NotificationBell";
+import UserRoleIndicator from "./UserRoleIndicator";
+import type { UserRole } from "~backend/teams/types";
 
 interface LayoutProps {
   children: ReactNode;
 }
 
-// For demo purposes, we'll show all navigation items
-// In a real app, this would be filtered based on user role
-const navigation = [
+interface NavigationItem {
+  name: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+  roles: UserRole[];
+}
+
+const navigation: NavigationItem[] = [
   { name: "Dashboard", href: "/", icon: BarChart3, roles: ["superadmin", "admin", "agency", "media_buyer", "support"] },
   { name: "Campaigns", href: "/campaigns", icon: Target, roles: ["admin", "agency", "media_buyer"] },
   { name: "Leads", href: "/leads", icon: Users, roles: ["agency", "media_buyer", "support"] },
@@ -40,12 +58,33 @@ const navigation = [
   { name: "Settings", href: "/settings", icon: Settings, roles: ["superadmin", "admin", "agency", "media_buyer", "support"] },
 ];
 
+// Mock user data - in a real app, this would come from authentication context
+const mockUser = {
+  id: "demo-user-id",
+  name: "John Doe",
+  email: "john@example.com",
+  role: "media_buyer" as UserRole,
+  avatar: "",
+};
+
 export default function Layout({ children }: LayoutProps) {
   const location = useLocation();
+  const navigate = useNavigate();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Filter navigation items based on user role
+  const filteredNavigation = navigation.filter(item => 
+    item.roles.includes(mockUser.role)
+  );
+
+  const handleLogout = () => {
+    // In a real app, this would clear authentication state
+    navigate("/login");
+  };
 
   const NavItems = () => (
     <>
-      {navigation.map((item) => {
+      {filteredNavigation.map((item) => {
         const isActive = location.pathname === item.href;
         return (
           <Link
@@ -57,6 +96,7 @@ export default function Layout({ children }: LayoutProps) {
                 ? "bg-blue-100 text-blue-900"
                 : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
             )}
+            onClick={() => setMobileMenuOpen(false)}
           >
             <item.icon className="h-4 w-4" />
             {item.name}
@@ -81,6 +121,22 @@ export default function Layout({ children }: LayoutProps) {
                   <NavItems />
                 </ul>
               </li>
+              <li className="mt-auto">
+                <div className="flex items-center gap-x-4 px-2 py-3 text-sm font-semibold leading-6 text-gray-900">
+                  <Avatar className="h-8 w-8">
+                    <AvatarImage src={mockUser.avatar} alt={mockUser.name} />
+                    <AvatarFallback>
+                      {mockUser.name.split(' ').map(n => n[0]).join('')}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-gray-900 truncate">
+                      {mockUser.name}
+                    </p>
+                    <UserRoleIndicator role={mockUser.role} size="sm" />
+                  </div>
+                </div>
+              </li>
             </ul>
           </nav>
         </div>
@@ -88,7 +144,7 @@ export default function Layout({ children }: LayoutProps) {
 
       {/* Mobile Header */}
       <div className="sticky top-0 z-40 flex items-center gap-x-6 bg-white px-4 py-4 shadow-sm sm:px-6 lg:hidden">
-        <Sheet>
+        <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
           <SheetTrigger asChild>
             <Button variant="outline" size="icon">
               <Menu className="h-5 w-5" />
@@ -104,6 +160,22 @@ export default function Layout({ children }: LayoutProps) {
                   <ul role="list" className="-mx-2 space-y-1">
                     <NavItems />
                   </ul>
+                </li>
+                <li className="mt-auto">
+                  <div className="flex items-center gap-x-4 px-2 py-3 text-sm font-semibold leading-6 text-gray-900">
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage src={mockUser.avatar} alt={mockUser.name} />
+                      <AvatarFallback>
+                        {mockUser.name.split(' ').map(n => n[0]).join('')}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-900 truncate">
+                        {mockUser.name}
+                      </p>
+                      <UserRoleIndicator role={mockUser.role} size="sm" />
+                    </div>
+                  </div>
                 </li>
               </ul>
             </nav>
@@ -129,6 +201,51 @@ export default function Layout({ children }: LayoutProps) {
             </div>
             <div className="flex items-center gap-x-4 lg:gap-x-6">
               <NotificationBell />
+              
+              {/* User Menu */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage src={mockUser.avatar} alt={mockUser.name} />
+                      <AvatarFallback>
+                        {mockUser.name.split(' ').map(n => n[0]).join('')}
+                      </AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56" align="end" forceMount>
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium leading-none">{mockUser.name}</p>
+                      <p className="text-xs leading-none text-muted-foreground">
+                        {mockUser.email}
+                      </p>
+                      <div className="pt-1">
+                        <UserRoleIndicator role={mockUser.role} size="sm" />
+                      </div>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link to="/profile" className="cursor-pointer">
+                      <User className="mr-2 h-4 w-4" />
+                      <span>Profile</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/settings" className="cursor-pointer">
+                      <Settings className="mr-2 h-4 w-4" />
+                      <span>Settings</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Log out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </div>

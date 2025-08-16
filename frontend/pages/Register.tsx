@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,9 +7,10 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Eye, EyeOff, Mail, Lock, User, Building, AlertCircle, CheckCircle } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, User, Building, AlertCircle, CheckCircle, Loader2 } from "lucide-react";
 
 export default function Register() {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -19,6 +20,7 @@ export default function Register() {
     companyName: "",
     role: "",
     agreeToTerms: false,
+    subscribeToUpdates: false,
   });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -34,15 +36,29 @@ export default function Register() {
     if (!formData.firstName || !formData.lastName || !formData.email || !formData.password) {
       return "Please fill in all required fields.";
     }
+    
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email)) {
+      return "Please enter a valid email address.";
+    }
+    
     if (formData.password !== formData.confirmPassword) {
       return "Passwords do not match.";
     }
+    
     if (formData.password.length < 8) {
       return "Password must be at least 8 characters long.";
     }
+    
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/;
+    if (!passwordRegex.test(formData.password)) {
+      return "Password must contain at least one uppercase letter, one lowercase letter, and one number.";
+    }
+    
     if (!formData.agreeToTerms) {
       return "Please agree to the Terms of Service and Privacy Policy.";
     }
+    
     return null;
   };
 
@@ -61,9 +77,15 @@ export default function Register() {
     try {
       // Simulate registration API call
       await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // Check if email already exists (simulation)
+      if (formData.email === "existing@example.com") {
+        throw new Error("An account with this email already exists.");
+      }
+      
       setSuccess(true);
     } catch (err) {
-      setError("Registration failed. Please try again.");
+      setError(err instanceof Error ? err.message : "Registration failed. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -77,12 +99,45 @@ export default function Register() {
             <div className="mx-auto h-12 w-12 bg-green-600 rounded-full flex items-center justify-center mb-4">
               <CheckCircle className="h-6 w-6 text-white" />
             </div>
-            <CardTitle className="text-2xl text-green-900">Registration Successful!</CardTitle>
+            <CardTitle className="text-2xl text-green-900">Check your email</CardTitle>
             <CardDescription>
-              Your account has been created successfully. Please check your email for verification instructions.
+              We've sent a verification link to <strong>{formData.email}</strong>
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
+            <Alert>
+              <Mail className="h-4 w-4" />
+              <AlertDescription>
+                Please check your email and click the verification link to activate your account. 
+                The link will expire in 24 hours.
+              </AlertDescription>
+            </Alert>
+            
+            <div className="text-sm text-gray-600 text-center space-y-2">
+              <p>Didn't receive the email?</p>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSuccess(false)}
+                  className="flex-1"
+                >
+                  Try again
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    // Simulate resend verification
+                    alert("Verification email resent!");
+                  }}
+                  className="flex-1"
+                >
+                  Resend email
+                </Button>
+              </div>
+            </div>
+            
             <Button asChild className="w-full">
               <Link to="/login">Continue to Login</Link>
             </Button>
@@ -221,6 +276,9 @@ export default function Register() {
                     )}
                   </Button>
                 </div>
+                <div className="text-xs text-gray-500">
+                  Must be at least 8 characters with uppercase, lowercase, and number
+                </div>
               </div>
 
               <div className="space-y-2">
@@ -252,27 +310,48 @@ export default function Register() {
                 </div>
               </div>
 
-              <div className="flex items-start space-x-2">
-                <Checkbox
-                  id="terms"
-                  checked={formData.agreeToTerms}
-                  onCheckedChange={(checked) => handleInputChange("agreeToTerms", checked as boolean)}
-                  className="mt-1"
-                />
-                <Label htmlFor="terms" className="text-sm leading-5">
-                  I agree to the{" "}
-                  <Link to="/terms" className="text-blue-600 hover:text-blue-500">
-                    Terms of Service
-                  </Link>{" "}
-                  and{" "}
-                  <Link to="/privacy" className="text-blue-600 hover:text-blue-500">
-                    Privacy Policy
-                  </Link>
-                </Label>
+              <div className="space-y-3">
+                <div className="flex items-start space-x-2">
+                  <Checkbox
+                    id="terms"
+                    checked={formData.agreeToTerms}
+                    onCheckedChange={(checked) => handleInputChange("agreeToTerms", checked as boolean)}
+                    className="mt-1"
+                  />
+                  <Label htmlFor="terms" className="text-sm leading-5">
+                    I agree to the{" "}
+                    <Link to="/terms" className="text-blue-600 hover:text-blue-500">
+                      Terms of Service
+                    </Link>{" "}
+                    and{" "}
+                    <Link to="/privacy" className="text-blue-600 hover:text-blue-500">
+                      Privacy Policy
+                    </Link>
+                  </Label>
+                </div>
+
+                <div className="flex items-start space-x-2">
+                  <Checkbox
+                    id="updates"
+                    checked={formData.subscribeToUpdates}
+                    onCheckedChange={(checked) => handleInputChange("subscribeToUpdates", checked as boolean)}
+                    className="mt-1"
+                  />
+                  <Label htmlFor="updates" className="text-sm leading-5">
+                    I'd like to receive product updates and marketing emails
+                  </Label>
+                </div>
               </div>
 
               <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? "Creating account..." : "Create account"}
+                {isLoading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Creating account...
+                  </>
+                ) : (
+                  "Create account"
+                )}
               </Button>
             </form>
 

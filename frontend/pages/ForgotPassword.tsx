@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { ArrowLeft, Mail, CheckCircle, AlertCircle } from "lucide-react";
+import { ArrowLeft, Mail, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -24,12 +24,25 @@ export default function ForgotPassword() {
       return;
     }
 
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setError("Please enter a valid email address.");
+      setIsLoading(false);
+      return;
+    }
+
     try {
       // Simulate password reset API call
       await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      // Simulate checking if email exists
+      if (email === "nonexistent@example.com") {
+        throw new Error("No account found with this email address.");
+      }
+      
       setSuccess(true);
     } catch (err) {
-      setError("Failed to send reset email. Please try again.");
+      setError(err instanceof Error ? err.message : "Failed to send reset email. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -49,6 +62,14 @@ export default function ForgotPassword() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            <Alert>
+              <Mail className="h-4 w-4" />
+              <AlertDescription>
+                If an account with this email exists, you'll receive a password reset link within a few minutes. 
+                The link will expire in 1 hour for security reasons.
+              </AlertDescription>
+            </Alert>
+            
             <div className="text-sm text-gray-600 text-center">
               <p>Didn't receive the email? Check your spam folder or</p>
               <Button
@@ -116,7 +137,14 @@ export default function ForgotPassword() {
               </div>
 
               <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? "Sending..." : "Send reset link"}
+                {isLoading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Sending...
+                  </>
+                ) : (
+                  "Send reset link"
+                )}
               </Button>
             </form>
 
@@ -128,6 +156,16 @@ export default function ForgotPassword() {
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to login
               </Link>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Security Notice */}
+        <Card className="bg-blue-50 border-blue-200">
+          <CardContent className="pt-6">
+            <div className="text-xs text-blue-700">
+              <p className="font-medium mb-1">Security Notice:</p>
+              <p>For your security, password reset links expire after 1 hour. If you don't receive an email, please check your spam folder or contact support.</p>
             </div>
           </CardContent>
         </Card>
