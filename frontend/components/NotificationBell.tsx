@@ -1,6 +1,4 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import backend from "~backend/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -21,37 +19,24 @@ import {
   Target,
   Activity,
   Settings,
-  X
+  X,
+  Users
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useNotifications } from "../hooks/useNotifications";
+import { useI18n } from "../hooks/useI18n";
 import type { Notification, NotificationType } from "~backend/notifications/types";
 
 export default function NotificationBell() {
   const [open, setOpen] = useState(false);
-  const queryClient = useQueryClient();
-
-  const { data: notificationsData } = useQuery({
-    queryKey: ["notifications"],
-    queryFn: () => backend.notifications.list({ unreadOnly: false, limit: 50 }),
-    refetchInterval: 30000, // Refetch every 30 seconds
-  });
-
-  const markReadMutation = useMutation({
-    mutationFn: backend.notifications.markRead,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notifications"] });
-    },
-  });
-
-  const markAllReadMutation = useMutation({
-    mutationFn: backend.notifications.markAllRead,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notifications"] });
-    },
-  });
-
-  const notifications = notificationsData?.notifications || [];
-  const unreadCount = notificationsData?.unreadCount || 0;
+  const { 
+    notifications, 
+    unreadCount, 
+    isLoading, 
+    markAsRead, 
+    markAllAsRead 
+  } = useNotifications();
+  const { t, isRTL } = useI18n();
 
   // Categorize notifications
   const budgetNotifications = notifications.filter(n => 
@@ -60,8 +45,11 @@ export default function NotificationBell() {
   const campaignNotifications = notifications.filter(n => 
     n.type === "campaign_completed" || n.title.toLowerCase().includes("campaign")
   );
+  const teamNotifications = notifications.filter(n => 
+    n.title.toLowerCase().includes("team") || n.title.toLowerCase().includes("member")
+  );
   const systemNotifications = notifications.filter(n => 
-    !budgetNotifications.includes(n) && !campaignNotifications.includes(n)
+    !budgetNotifications.includes(n) && !campaignNotifications.includes(n) && !teamNotifications.includes(n)
   );
 
   const getNotificationIcon = (type: NotificationType, severity: string) => {
@@ -127,11 +115,11 @@ export default function NotificationBell() {
   };
 
   const handleMarkRead = (notificationId: number) => {
-    markReadMutation.mutate({ id: notificationId });
+    markAsRead(notificationId);
   };
 
   const handleMarkAllRead = () => {
-    markAllReadMutation.mutate({});
+    markAllAsRead();
   };
 
   const NotificationItem = ({ notification }: { notification: Notification }) => (
@@ -140,11 +128,12 @@ export default function NotificationBell() {
         "p-3 rounded-lg border-l-4 transition-colors group",
         getNotificationColor(notification.type, notification.severity),
         !notification.read && "bg-opacity-100",
-        notification.read && "bg-opacity-50"
+        notification.read && "bg-opacity-50",
+        isRTL && "border-r-4 border-l-0"
       )}
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-start gap-2 flex-1">
+      <div className={cn("flex items-start justify-between gap-2", isRTL && "flex-row-reverse")}>
+        <div className={cn("flex items-start gap-2 flex-1", isRTL && "flex-row-reverse")}>
           <div className={cn("mt-0.5", getIconColor(notification.type, notification.severity))}>
             {getNotificationIcon(notification.type, notification.severity)}
           </div>
@@ -163,15 +152,14 @@ export default function NotificationBell() {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div className={cn("flex items-center gap-1", isRTL && "flex-row-reverse")}>
           {!notification.read && (
             <Button
               variant="ghost"
               size="sm"
               onClick={() => handleMarkRead(notification.id)}
-              disabled={markReadMutation.isPending}
               className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
-              title="Mark as read"
+              title={t("notifications.markAsRead")}
             >
               <Check className="h-3 w-3" />
             </Button>
@@ -188,7 +176,7 @@ export default function NotificationBell() {
     <div className="space-y-2">
       {notifs.length === 0 ? (
         <div className="p-4 text-center text-muted-foreground">
-          No notifications in this category
+          {t("notifications.noNotifications")}
         </div>
       ) : (
         notifs.map((notification) => (
@@ -206,26 +194,28 @@ export default function NotificationBell() {
           {unreadCount > 0 && (
             <Badge 
               variant="destructive" 
-              className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs"
+              className={cn(
+                "absolute h-5 w-5 flex items-center justify-center p-0 text-xs",
+                isRTL ? "-top-2 -left-2" : "-top-2 -right-2"
+              )}
             >
               {unreadCount > 99 ? "99+" : unreadCount}
             </Badge>
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-96 p-0" align="end">
-        <div className="flex items-center justify-between p-4 border-b">
-          <h3 className="font-semibold">Notifications</h3>
-          <div className="flex items-center gap-2">
+      <PopoverContent className="w-96 p-0" align={isRTL ? "start" : "end"}>
+        <div className={cn("flex items-center justify-between p-4 border-b", isRTL && "flex-row-reverse")}>
+          <h3 className="font-semibold">{t("notifications.title")}</h3>
+          <div className={cn("flex items-center gap-2", isRTL && "flex-row-reverse")}>
             {unreadCount > 0 && (
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={handleMarkAllRead}
-                disabled={markAllReadMutation.isPending}
               >
-                <CheckCheck className="h-4 w-4 mr-1" />
-                Mark all read
+                <CheckCheck className={cn("h-4 w-4", isRTL ? "ml-1" : "mr-1")} />
+                {t("notifications.markAllRead")}
               </Button>
             )}
             <Button
@@ -241,43 +231,52 @@ export default function NotificationBell() {
         {notifications.length === 0 ? (
           <div className="p-8 text-center text-muted-foreground">
             <Bell className="h-12 w-12 mx-auto mb-4 opacity-50" />
-            <p>No notifications yet</p>
+            <p>{t("notifications.noNotifications")}</p>
             <p className="text-xs mt-1">You'll see important updates here</p>
           </div>
         ) : (
           <Tabs defaultValue="all" className="w-full">
-            <TabsList className="grid w-full grid-cols-4 rounded-none border-b">
+            <TabsList className="grid w-full grid-cols-5 rounded-none border-b">
               <TabsTrigger value="all" className="text-xs">
-                All
+                {t("common.all")}
                 {unreadCount > 0 && (
-                  <Badge variant="secondary" className="ml-1 h-4 w-4 p-0 text-xs">
+                  <Badge variant="secondary" className={cn("h-4 w-4 p-0 text-xs", isRTL ? "mr-1" : "ml-1")}>
                     {unreadCount}
                   </Badge>
                 )}
               </TabsTrigger>
               <TabsTrigger value="budget" className="text-xs">
-                <DollarSign className="h-3 w-3 mr-1" />
+                <DollarSign className={cn("h-3 w-3", isRTL ? "ml-1" : "mr-1")} />
                 Budget
                 {budgetNotifications.filter(n => !n.read).length > 0 && (
-                  <Badge variant="secondary" className="ml-1 h-4 w-4 p-0 text-xs">
+                  <Badge variant="secondary" className={cn("h-4 w-4 p-0 text-xs", isRTL ? "mr-1" : "ml-1")}>
                     {budgetNotifications.filter(n => !n.read).length}
                   </Badge>
                 )}
               </TabsTrigger>
               <TabsTrigger value="campaigns" className="text-xs">
-                <Target className="h-3 w-3 mr-1" />
+                <Target className={cn("h-3 w-3", isRTL ? "ml-1" : "mr-1")} />
                 Campaigns
                 {campaignNotifications.filter(n => !n.read).length > 0 && (
-                  <Badge variant="secondary" className="ml-1 h-4 w-4 p-0 text-xs">
+                  <Badge variant="secondary" className={cn("h-4 w-4 p-0 text-xs", isRTL ? "mr-1" : "ml-1")}>
                     {campaignNotifications.filter(n => !n.read).length}
                   </Badge>
                 )}
               </TabsTrigger>
+              <TabsTrigger value="team" className="text-xs">
+                <Users className={cn("h-3 w-3", isRTL ? "ml-1" : "mr-1")} />
+                Team
+                {teamNotifications.filter(n => !n.read).length > 0 && (
+                  <Badge variant="secondary" className={cn("h-4 w-4 p-0 text-xs", isRTL ? "mr-1" : "ml-1")}>
+                    {teamNotifications.filter(n => !n.read).length}
+                  </Badge>
+                )}
+              </TabsTrigger>
               <TabsTrigger value="system" className="text-xs">
-                <Settings className="h-3 w-3 mr-1" />
+                <Settings className={cn("h-3 w-3", isRTL ? "ml-1" : "mr-1")} />
                 System
                 {systemNotifications.filter(n => !n.read).length > 0 && (
-                  <Badge variant="secondary" className="ml-1 h-4 w-4 p-0 text-xs">
+                  <Badge variant="secondary" className={cn("h-4 w-4 p-0 text-xs", isRTL ? "mr-1" : "ml-1")}>
                     {systemNotifications.filter(n => !n.read).length}
                   </Badge>
                 )}
@@ -297,6 +296,10 @@ export default function NotificationBell() {
                 <NotificationList notifications={campaignNotifications} />
               </TabsContent>
 
+              <TabsContent value="team" className="p-2 mt-0">
+                <NotificationList notifications={teamNotifications} />
+              </TabsContent>
+
               <TabsContent value="system" className="p-2 mt-0">
                 <NotificationList notifications={systemNotifications} />
               </TabsContent>
@@ -307,8 +310,8 @@ export default function NotificationBell() {
         <div className="p-3 border-t bg-gray-50">
           <Button variant="ghost" size="sm" className="w-full text-xs" asChild>
             <a href="/settings">
-              <Settings className="h-3 w-3 mr-1" />
-              Notification Settings
+              <Settings className={cn("h-3 w-3", isRTL ? "ml-1" : "mr-1")} />
+              {t("notifications.settings")}
             </a>
           </Button>
         </div>

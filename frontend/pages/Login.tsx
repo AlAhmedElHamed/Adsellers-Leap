@@ -6,64 +6,67 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Eye, EyeOff, Mail, Lock, AlertCircle, CheckCircle } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, AlertCircle, CheckCircle, Loader2, Shield } from "lucide-react";
+import { useAuth } from "../hooks/useAuth";
+import { useI18n } from "../hooks/useI18n";
+import LanguageSwitcher from "../components/LanguageSwitcher";
+import { cn } from "@/lib/utils";
 
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { login, isLoading } = useAuth();
+  const { t, isRTL } = useI18n();
+  
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [twoFactorCode, setTwoFactorCode] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showTwoFactor, setShowTwoFactor] = useState(false);
 
   // Check for success message from email verification or registration
   const successMessage = location.state?.message;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
     setError("");
 
     if (!email || !password) {
       setError("Please enter both email and password.");
-      setIsLoading(false);
+      return;
+    }
+
+    if (showTwoFactor && !twoFactorCode) {
+      setError("Please enter your 2FA verification code.");
       return;
     }
 
     try {
-      // Simulate login API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Simulate different user roles based on email
-      let redirectPath = "/";
-      
-      if (email.includes("superadmin")) {
-        redirectPath = "/";
-      } else if (email.includes("admin")) {
-        redirectPath = "/";
-      } else if (email.includes("agency")) {
-        redirectPath = "/";
-      } else if (email.includes("support")) {
-        redirectPath = "/";
-      } else {
-        redirectPath = "/";
-      }
-
-      // Redirect to intended page or dashboard
-      const from = location.state?.from?.pathname || redirectPath;
-      navigate(from, { replace: true });
+      await login(email, password, twoFactorCode);
     } catch (err) {
-      setError("Invalid email or password. Please try again.");
-    } finally {
-      setIsLoading(false);
+      if (err instanceof Error) {
+        if (err.message.includes("2FA")) {
+          setShowTwoFactor(true);
+          setError("");
+        } else {
+          setError(err.message);
+        }
+      } else {
+        setError("Invalid email or password. Please try again.");
+      }
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+    <div className={cn("min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4", isRTL && "rtl")}>
       <div className="w-full max-w-md space-y-6">
+        {/* Language Switcher */}
+        <div className={cn("flex justify-end", isRTL && "justify-start")}>
+          <LanguageSwitcher />
+        </div>
+
         {/* Logo and Header */}
         <div className="text-center">
           <div className="mx-auto h-12 w-12 bg-blue-600 rounded-lg flex items-center justify-center mb-4">
@@ -76,7 +79,7 @@ export default function Login() {
         {/* Login Form */}
         <Card className="shadow-lg">
           <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl text-center">Welcome back</CardTitle>
+            <CardTitle className="text-2xl text-center">{t("dashboard.welcome")}</CardTitle>
             <CardDescription className="text-center">
               Sign in to your account to continue
             </CardDescription>
@@ -98,40 +101,52 @@ export default function Login() {
               )}
 
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">{t("auth.email")}</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Mail className={cn(
+                    "absolute top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4",
+                    isRTL ? "right-3" : "left-3"
+                  )} />
                   <Input
                     id="email"
                     type="email"
                     placeholder="Enter your email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="pl-10"
+                    className={cn(isRTL ? "pr-10" : "pl-10")}
                     required
+                    disabled={isLoading}
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">{t("auth.password")}</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Lock className={cn(
+                    "absolute top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4",
+                    isRTL ? "right-3" : "left-3"
+                  )} />
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
                     placeholder="Enter your password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="pl-10 pr-10"
+                    className={cn(isRTL ? "pr-10 pl-10" : "pl-10 pr-10")}
                     required
+                    disabled={isLoading}
                   />
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    className={cn(
+                      "absolute top-0 h-full px-3 py-2 hover:bg-transparent",
+                      isRTL ? "left-0" : "right-0"
+                    )}
                     onClick={() => setShowPassword(!showPassword)}
+                    disabled={isLoading}
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4 text-gray-400" />
@@ -142,35 +157,65 @@ export default function Login() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2">
+              {showTwoFactor && (
+                <div className="space-y-2">
+                  <Label htmlFor="twoFactorCode">2FA Verification Code</Label>
+                  <div className="relative">
+                    <Shield className={cn(
+                      "absolute top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4",
+                      isRTL ? "right-3" : "left-3"
+                    )} />
+                    <Input
+                      id="twoFactorCode"
+                      type="text"
+                      placeholder="Enter 6-digit code"
+                      value={twoFactorCode}
+                      onChange={(e) => setTwoFactorCode(e.target.value)}
+                      className={cn(isRTL ? "pr-10" : "pl-10")}
+                      maxLength={6}
+                      disabled={isLoading}
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className={cn("flex items-center justify-between", isRTL && "flex-row-reverse")}>
+                <div className={cn("flex items-center space-x-2", isRTL && "space-x-reverse")}>
                   <Checkbox
                     id="remember"
                     checked={rememberMe}
                     onCheckedChange={(checked) => setRememberMe(checked as boolean)}
+                    disabled={isLoading}
                   />
                   <Label htmlFor="remember" className="text-sm">
-                    Remember me
+                    {t("auth.rememberMe")}
                   </Label>
                 </div>
                 <Link
                   to="/forgot-password"
                   className="text-sm text-blue-600 hover:text-blue-500"
                 >
-                  Forgot password?
+                  {t("auth.forgotPassword")}
                 </Link>
               </div>
 
               <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? "Signing in..." : "Sign in"}
+                {isLoading ? (
+                  <>
+                    <Loader2 className={cn("h-4 w-4 animate-spin", isRTL ? "ml-2" : "mr-2")} />
+                    Signing in...
+                  </>
+                ) : (
+                  t("auth.signIn")
+                )}
               </Button>
             </form>
 
             <div className="mt-6 text-center">
               <p className="text-sm text-gray-600">
-                Don't have an account?{" "}
+                {t("auth.dontHaveAccount")}{" "}
                 <Link to="/register" className="text-blue-600 hover:text-blue-500 font-medium">
-                  Sign up
+                  {t("auth.register")}
                 </Link>
               </p>
             </div>

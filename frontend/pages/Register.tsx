@@ -7,10 +7,18 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Eye, EyeOff, Mail, Lock, User, Building, AlertCircle, CheckCircle, Loader2 } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { Eye, EyeOff, Mail, Lock, User, Building, AlertCircle, CheckCircle, Loader2, Shield } from "lucide-react";
+import { useAuth } from "../hooks/useAuth";
+import { useI18n } from "../hooks/useI18n";
+import LanguageSwitcher from "../components/LanguageSwitcher";
+import { cn } from "@/lib/utils";
 
 export default function Register() {
   const navigate = useNavigate();
+  const { register, isLoading } = useAuth();
+  const { t, isRTL } = useI18n();
+  
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -24,12 +32,25 @@ export default function Register() {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
+  const [passwordStrength, setPasswordStrength] = useState(0);
 
   const handleInputChange = (field: string, value: string | boolean) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+    
+    // Calculate password strength
+    if (field === "password") {
+      const password = value as string;
+      let strength = 0;
+      
+      if (password.length >= 8) strength += 25;
+      if (/[a-z]/.test(password)) strength += 25;
+      if (/[A-Z]/.test(password)) strength += 25;
+      if (/\d/.test(password)) strength += 25;
+      
+      setPasswordStrength(strength);
+    }
   };
 
   const validateForm = () => {
@@ -62,6 +83,19 @@ export default function Register() {
     return null;
   };
 
+  const getPasswordStrengthColor = () => {
+    if (passwordStrength < 50) return "bg-red-500";
+    if (passwordStrength < 75) return "bg-yellow-500";
+    return "bg-green-500";
+  };
+
+  const getPasswordStrengthText = () => {
+    if (passwordStrength < 25) return "Very Weak";
+    if (passwordStrength < 50) return "Weak";
+    if (passwordStrength < 75) return "Good";
+    return "Strong";
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -72,34 +106,31 @@ export default function Register() {
       return;
     }
 
-    setIsLoading(true);
-
     try {
-      // Simulate registration API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Check if email already exists (simulation)
-      if (formData.email === "existing@example.com") {
-        throw new Error("An account with this email already exists.");
-      }
+      await register({
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        email: formData.email,
+        password: formData.password,
+        companyName: formData.companyName,
+        role: formData.role,
+      });
       
       setSuccess(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed. Please try again.");
-    } finally {
-      setIsLoading(false);
     }
   };
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+      <div className={cn("min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4", isRTL && "rtl")}>
         <Card className="w-full max-w-md shadow-lg">
           <CardHeader className="text-center">
             <div className="mx-auto h-12 w-12 bg-green-600 rounded-full flex items-center justify-center mb-4">
               <CheckCircle className="h-6 w-6 text-white" />
             </div>
-            <CardTitle className="text-2xl text-green-900">Check your email</CardTitle>
+            <CardTitle className="text-2xl text-green-900">{t("auth.checkEmail")}</CardTitle>
             <CardDescription>
               We've sent a verification link to <strong>{formData.email}</strong>
             </CardDescription>
@@ -148,8 +179,13 @@ export default function Register() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+    <div className={cn("min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4", isRTL && "rtl")}>
       <div className="w-full max-w-md space-y-6">
+        {/* Language Switcher */}
+        <div className={cn("flex justify-end", isRTL && "justify-start")}>
+          <LanguageSwitcher />
+        </div>
+
         {/* Logo and Header */}
         <div className="text-center">
           <div className="mx-auto h-12 w-12 bg-blue-600 rounded-lg flex items-center justify-center mb-4">
@@ -162,7 +198,7 @@ export default function Register() {
         {/* Registration Form */}
         <Card className="shadow-lg">
           <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl text-center">Create your account</CardTitle>
+            <CardTitle className="text-2xl text-center">{t("auth.createAccount")}</CardTitle>
             <CardDescription className="text-center">
               Start optimizing your campaigns with AI
             </CardDescription>
@@ -178,64 +214,81 @@ export default function Register() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="firstName">First Name *</Label>
+                  <Label htmlFor="firstName">{t("auth.firstName")} *</Label>
                   <div className="relative">
-                    <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                    <User className={cn(
+                      "absolute top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4",
+                      isRTL ? "right-3" : "left-3"
+                    )} />
                     <Input
                       id="firstName"
                       placeholder="John"
                       value={formData.firstName}
                       onChange={(e) => handleInputChange("firstName", e.target.value)}
-                      className="pl-10"
+                      className={cn(isRTL ? "pr-10" : "pl-10")}
                       required
+                      disabled={isLoading}
                     />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="lastName">Last Name *</Label>
+                  <Label htmlFor="lastName">{t("auth.lastName")} *</Label>
                   <Input
                     id="lastName"
                     placeholder="Doe"
                     value={formData.lastName}
                     onChange={(e) => handleInputChange("lastName", e.target.value)}
                     required
+                    disabled={isLoading}
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="email">Email *</Label>
+                <Label htmlFor="email">{t("auth.email")} *</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Mail className={cn(
+                    "absolute top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4",
+                    isRTL ? "right-3" : "left-3"
+                  )} />
                   <Input
                     id="email"
                     type="email"
                     placeholder="john@company.com"
                     value={formData.email}
                     onChange={(e) => handleInputChange("email", e.target.value)}
-                    className="pl-10"
+                    className={cn(isRTL ? "pr-10" : "pl-10")}
                     required
+                    disabled={isLoading}
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="companyName">Company Name</Label>
+                <Label htmlFor="companyName">{t("auth.companyName")}</Label>
                 <div className="relative">
-                  <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Building className={cn(
+                    "absolute top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4",
+                    isRTL ? "right-3" : "left-3"
+                  )} />
                   <Input
                     id="companyName"
                     placeholder="Your Company"
                     value={formData.companyName}
                     onChange={(e) => handleInputChange("companyName", e.target.value)}
-                    className="pl-10"
+                    className={cn(isRTL ? "pr-10" : "pl-10")}
+                    disabled={isLoading}
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="role">I am a *</Label>
-                <Select value={formData.role} onValueChange={(value) => handleInputChange("role", value)}>
+                <Select 
+                  value={formData.role} 
+                  onValueChange={(value) => handleInputChange("role", value)}
+                  disabled={isLoading}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Select your role" />
                   </SelectTrigger>
@@ -250,24 +303,32 @@ export default function Register() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password">Password *</Label>
+                <Label htmlFor="password">{t("auth.password")} *</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Lock className={cn(
+                    "absolute top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4",
+                    isRTL ? "right-3" : "left-3"
+                  )} />
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
                     placeholder="Create a strong password"
                     value={formData.password}
                     onChange={(e) => handleInputChange("password", e.target.value)}
-                    className="pl-10 pr-10"
+                    className={cn(isRTL ? "pr-10 pl-10" : "pl-10 pr-10")}
                     required
+                    disabled={isLoading}
                   />
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    className={cn(
+                      "absolute top-0 h-full px-3 py-2 hover:bg-transparent",
+                      isRTL ? "left-0" : "right-0"
+                    )}
                     onClick={() => setShowPassword(!showPassword)}
+                    disabled={isLoading}
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4 text-gray-400" />
@@ -276,30 +337,56 @@ export default function Register() {
                     )}
                   </Button>
                 </div>
+                {formData.password && (
+                  <div className="space-y-1">
+                    <div className={cn("flex items-center justify-between text-xs", isRTL && "flex-row-reverse")}>
+                      <span>Password strength:</span>
+                      <span className={cn(
+                        "font-medium",
+                        passwordStrength < 50 ? "text-red-600" : 
+                        passwordStrength < 75 ? "text-yellow-600" : "text-green-600"
+                      )}>
+                        {getPasswordStrengthText()}
+                      </span>
+                    </div>
+                    <Progress 
+                      value={passwordStrength} 
+                      className="h-2"
+                    />
+                  </div>
+                )}
                 <div className="text-xs text-gray-500">
                   Must be at least 8 characters with uppercase, lowercase, and number
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="confirmPassword">Confirm Password *</Label>
+                <Label htmlFor="confirmPassword">{t("auth.confirmPassword")} *</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Lock className={cn(
+                    "absolute top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4",
+                    isRTL ? "right-3" : "left-3"
+                  )} />
                   <Input
                     id="confirmPassword"
                     type={showConfirmPassword ? "text" : "password"}
                     placeholder="Confirm your password"
                     value={formData.confirmPassword}
                     onChange={(e) => handleInputChange("confirmPassword", e.target.value)}
-                    className="pl-10 pr-10"
+                    className={cn(isRTL ? "pr-10 pl-10" : "pl-10 pr-10")}
                     required
+                    disabled={isLoading}
                   />
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                    className={cn(
+                      "absolute top-0 h-full px-3 py-2 hover:bg-transparent",
+                      isRTL ? "left-0" : "right-0"
+                    )}
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    disabled={isLoading}
                   >
                     {showConfirmPassword ? (
                       <EyeOff className="h-4 w-4 text-gray-400" />
@@ -311,12 +398,13 @@ export default function Register() {
               </div>
 
               <div className="space-y-3">
-                <div className="flex items-start space-x-2">
+                <div className={cn("flex items-start space-x-2", isRTL && "space-x-reverse flex-row-reverse")}>
                   <Checkbox
                     id="terms"
                     checked={formData.agreeToTerms}
                     onCheckedChange={(checked) => handleInputChange("agreeToTerms", checked as boolean)}
                     className="mt-1"
+                    disabled={isLoading}
                   />
                   <Label htmlFor="terms" className="text-sm leading-5">
                     I agree to the{" "}
@@ -330,12 +418,13 @@ export default function Register() {
                   </Label>
                 </div>
 
-                <div className="flex items-start space-x-2">
+                <div className={cn("flex items-start space-x-2", isRTL && "space-x-reverse flex-row-reverse")}>
                   <Checkbox
                     id="updates"
                     checked={formData.subscribeToUpdates}
                     onCheckedChange={(checked) => handleInputChange("subscribeToUpdates", checked as boolean)}
                     className="mt-1"
+                    disabled={isLoading}
                   />
                   <Label htmlFor="updates" className="text-sm leading-5">
                     I'd like to receive product updates and marketing emails
@@ -346,20 +435,20 @@ export default function Register() {
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className={cn("h-4 w-4 animate-spin", isRTL ? "ml-2" : "mr-2")} />
                     Creating account...
                   </>
                 ) : (
-                  "Create account"
+                  t("auth.createAccount")
                 )}
               </Button>
             </form>
 
             <div className="mt-6 text-center">
               <p className="text-sm text-gray-600">
-                Already have an account?{" "}
+                {t("auth.alreadyHaveAccount")}{" "}
                 <Link to="/login" className="text-blue-600 hover:text-blue-500 font-medium">
-                  Sign in
+                  {t("auth.signIn")}
                 </Link>
               </p>
             </div>

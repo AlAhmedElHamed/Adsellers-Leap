@@ -6,57 +6,50 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ArrowLeft, Mail, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
+import { useAuth } from "../hooks/useAuth";
+import { useI18n } from "../hooks/useI18n";
+import LanguageSwitcher from "../components/LanguageSwitcher";
+import { cn } from "@/lib/utils";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
+  const { forgotPassword, isLoading } = useAuth();
+  const { t, isRTL } = useI18n();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
     setError("");
 
     if (!email) {
       setError("Please enter your email address.");
-      setIsLoading(false);
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       setError("Please enter a valid email address.");
-      setIsLoading(false);
       return;
     }
 
     try {
-      // Simulate password reset API call
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      // Simulate checking if email exists
-      if (email === "nonexistent@example.com") {
-        throw new Error("No account found with this email address.");
-      }
-      
+      await forgotPassword(email);
       setSuccess(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to send reset email. Please try again.");
-    } finally {
-      setIsLoading(false);
     }
   };
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+      <div className={cn("min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4", isRTL && "rtl")}>
         <Card className="w-full max-w-md shadow-lg">
           <CardHeader className="text-center">
             <div className="mx-auto h-12 w-12 bg-green-600 rounded-full flex items-center justify-center mb-4">
               <CheckCircle className="h-6 w-6 text-white" />
             </div>
-            <CardTitle className="text-2xl text-green-900">Check your email</CardTitle>
+            <CardTitle className="text-2xl text-green-900">{t("auth.checkEmail")}</CardTitle>
             <CardDescription>
               We've sent a password reset link to <strong>{email}</strong>
             </CardDescription>
@@ -82,8 +75,8 @@ export default function ForgotPassword() {
             </div>
             <Button asChild className="w-full">
               <Link to="/login">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to login
+                <ArrowLeft className={cn("h-4 w-4", isRTL ? "ml-2" : "mr-2")} />
+                {t("auth.backToLogin")}
               </Link>
             </Button>
           </CardContent>
@@ -93,8 +86,13 @@ export default function ForgotPassword() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+    <div className={cn("min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4", isRTL && "rtl")}>
       <div className="w-full max-w-md space-y-6">
+        {/* Language Switcher */}
+        <div className={cn("flex justify-end", isRTL && "justify-start")}>
+          <LanguageSwitcher />
+        </div>
+
         {/* Logo and Header */}
         <div className="text-center">
           <div className="mx-auto h-12 w-12 bg-blue-600 rounded-lg flex items-center justify-center mb-4">
@@ -121,17 +119,21 @@ export default function ForgotPassword() {
               )}
 
               <div className="space-y-2">
-                <Label htmlFor="email">Email address</Label>
+                <Label htmlFor="email">{t("auth.email")}</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Mail className={cn(
+                    "absolute top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4",
+                    isRTL ? "right-3" : "left-3"
+                  )} />
                   <Input
                     id="email"
                     type="email"
                     placeholder="Enter your email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="pl-10"
+                    className={cn(isRTL ? "pr-10" : "pl-10")}
                     required
+                    disabled={isLoading}
                   />
                 </div>
               </div>
@@ -139,11 +141,11 @@ export default function ForgotPassword() {
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className={cn("h-4 w-4 animate-spin", isRTL ? "ml-2" : "mr-2")} />
                     Sending...
                   </>
                 ) : (
-                  "Send reset link"
+                  t("auth.sendResetLink")
                 )}
               </Button>
             </form>
@@ -151,10 +153,10 @@ export default function ForgotPassword() {
             <div className="mt-6 text-center">
               <Link
                 to="/login"
-                className="inline-flex items-center text-sm text-blue-600 hover:text-blue-500"
+                className={cn("inline-flex items-center text-sm text-blue-600 hover:text-blue-500", isRTL && "flex-row-reverse")}
               >
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to login
+                <ArrowLeft className={cn("h-4 w-4", isRTL ? "ml-2" : "mr-2")} />
+                {t("auth.backToLogin")}
               </Link>
             </div>
           </CardContent>

@@ -4,6 +4,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CheckCircle, AlertCircle, Mail, Loader2, ArrowLeft } from "lucide-react";
+import { useAuth } from "../hooks/useAuth";
+import { useI18n } from "../hooks/useI18n";
+import LanguageSwitcher from "../components/LanguageSwitcher";
+import { cn } from "@/lib/utils";
 
 export default function EmailVerification() {
   const [searchParams] = useSearchParams();
@@ -11,39 +15,40 @@ export default function EmailVerification() {
   const [status, setStatus] = useState<"verifying" | "success" | "error" | "expired">("verifying");
   const [isResending, setIsResending] = useState(false);
   const [resendSuccess, setResendSuccess] = useState(false);
+  const { verifyEmail, resendVerification } = useAuth();
+  const { t, isRTL } = useI18n();
 
   const token = searchParams.get("token");
   const email = searchParams.get("email");
 
   useEffect(() => {
     if (token) {
-      verifyEmail(token);
+      handleVerifyEmail(token);
     } else {
       setStatus("error");
     }
   }, [token]);
 
-  const verifyEmail = async (verificationToken: string) => {
+  const handleVerifyEmail = async (verificationToken: string) => {
     try {
-      // Simulate email verification API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Simulate different outcomes based on token
-      if (verificationToken === "expired") {
-        setStatus("expired");
-      } else if (verificationToken === "invalid") {
-        setStatus("error");
-      } else {
-        setStatus("success");
-        // Redirect to login after successful verification
-        setTimeout(() => {
-          navigate("/login", { 
-            state: { message: "Email verified successfully! You can now log in." }
-          });
-        }, 3000);
-      }
+      await verifyEmail(verificationToken);
+      setStatus("success");
+      // Redirect to login after successful verification
+      setTimeout(() => {
+        navigate("/login", { 
+          state: { message: t("auth.emailVerified") + " You can now log in." }
+        });
+      }, 3000);
     } catch (error) {
-      setStatus("error");
+      if (error instanceof Error) {
+        if (error.message.includes("expired")) {
+          setStatus("expired");
+        } else {
+          setStatus("error");
+        }
+      } else {
+        setStatus("error");
+      }
     }
   };
 
@@ -52,8 +57,7 @@ export default function EmailVerification() {
     
     setIsResending(true);
     try {
-      // Simulate resend verification API call
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      await resendVerification(email);
       setResendSuccess(true);
     } catch (error) {
       // Handle error
@@ -86,7 +90,7 @@ export default function EmailVerification() {
               <div className="mx-auto h-12 w-12 bg-green-600 rounded-full flex items-center justify-center mb-4">
                 <CheckCircle className="h-6 w-6 text-white" />
               </div>
-              <CardTitle className="text-2xl text-green-900">Email verified!</CardTitle>
+              <CardTitle className="text-2xl text-green-900">{t("auth.emailVerified")}</CardTitle>
               <CardDescription>
                 Your email has been successfully verified. You will be redirected to the login page shortly.
               </CardDescription>
@@ -128,21 +132,21 @@ export default function EmailVerification() {
                 >
                   {isResending ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className={cn("h-4 w-4 animate-spin", isRTL ? "ml-2" : "mr-2")} />
                       Sending...
                     </>
                   ) : (
                     <>
-                      <Mail className="mr-2 h-4 w-4" />
-                      Resend verification email
+                      <Mail className={cn("h-4 w-4", isRTL ? "ml-2" : "mr-2")} />
+                      {t("auth.resendVerification")}
                     </>
                   )}
                 </Button>
               )}
               <Button variant="outline" asChild className="w-full">
                 <Link to="/login">
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                  Back to login
+                  <ArrowLeft className={cn("h-4 w-4", isRTL ? "ml-2" : "mr-2")} />
+                  {t("auth.backToLogin")}
                 </Link>
               </Button>
             </CardContent>
@@ -157,7 +161,7 @@ export default function EmailVerification() {
               <div className="mx-auto h-12 w-12 bg-red-600 rounded-full flex items-center justify-center mb-4">
                 <AlertCircle className="h-6 w-6 text-white" />
               </div>
-              <CardTitle className="text-2xl text-red-900">Verification failed</CardTitle>
+              <CardTitle className="text-2xl text-red-900">{t("auth.verificationFailed")}</CardTitle>
               <CardDescription>
                 We couldn't verify your email address. The link may be invalid or expired.
               </CardDescription>
@@ -175,7 +179,7 @@ export default function EmailVerification() {
                 </Button>
                 <Button variant="outline" className="flex-1" asChild>
                   <Link to="/login">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    <ArrowLeft className={cn("h-4 w-4", isRTL ? "ml-2" : "mr-2")} />
                     Back to Login
                   </Link>
                 </Button>
@@ -187,8 +191,13 @@ export default function EmailVerification() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+    <div className={cn("min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4", isRTL && "rtl")}>
       <div className="w-full max-w-md space-y-6">
+        {/* Language Switcher */}
+        <div className={cn("flex justify-end", isRTL && "justify-start")}>
+          <LanguageSwitcher />
+        </div>
+
         {/* Logo and Header */}
         <div className="text-center">
           <div className="mx-auto h-12 w-12 bg-blue-600 rounded-lg flex items-center justify-center mb-4">

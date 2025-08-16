@@ -1,198 +1,258 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import backend from "~backend/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
-import { Settings, Save } from "lucide-react";
+import { Settings, Save, Bell, Volume2, Monitor, Mail } from "lucide-react";
+import { useNotifications } from "../hooks/useNotifications";
+import { useI18n } from "../hooks/useI18n";
+import { cn } from "@/lib/utils";
 
 export default function NotificationSettings() {
-  const [budgetWarning, setBudgetWarning] = useState("");
-  const [budgetCritical, setBudgetCritical] = useState("");
-  const [emailNotifications, setEmailNotifications] = useState(true);
-  const [inAppNotifications, setInAppNotifications] = useState(true);
+  const { 
+    preferences, 
+    updatePreferences, 
+    requestPermission, 
+    hasPermission 
+  } = useNotifications();
   const { toast } = useToast();
-  const queryClient = useQueryClient();
+  const { t, isRTL } = useI18n();
+  const [isLoading, setIsLoading] = useState(false);
 
-  const { data: settings, isLoading } = useQuery({
-    queryKey: ["notification-settings"],
-    queryFn: () => backend.notifications.getSettings({}),
-    onSuccess: (data) => {
-      setBudgetWarning(data.budgetWarningPercentage.toString());
-      setBudgetCritical(data.budgetCriticalPercentage.toString());
-      setEmailNotifications(data.emailNotifications);
-      setInAppNotifications(data.inAppNotifications);
-    },
-  });
-
-  const updateMutation = useMutation({
-    mutationFn: backend.notifications.updateSettings,
-    onSuccess: () => {
+  const handleSave = async () => {
+    setIsLoading(true);
+    try {
+      // Simulate API call to save preferences
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
       toast({
-        title: "Settings updated",
-        description: "Your notification preferences have been saved.",
+        title: t("common.success"),
+        description: "Notification preferences have been saved.",
       });
-      queryClient.invalidateQueries({ queryKey: ["notification-settings"] });
-    },
-    onError: (error) => {
-      console.error("Failed to update settings:", error);
+    } catch (error) {
       toast({
-        title: "Error",
-        description: "Failed to update notification settings. Please try again.",
+        title: t("common.error"),
+        description: "Failed to save notification preferences.",
         variant: "destructive",
       });
-    },
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    const warningNum = parseInt(budgetWarning);
-    const criticalNum = parseInt(budgetCritical);
-    
-    if (isNaN(warningNum) || warningNum < 1 || warningNum > 100) {
-      toast({
-        title: "Invalid warning percentage",
-        description: "Warning percentage must be between 1 and 100.",
-        variant: "destructive",
-      });
-      return;
+    } finally {
+      setIsLoading(false);
     }
-    
-    if (isNaN(criticalNum) || criticalNum < 1 || criticalNum > 100) {
-      toast({
-        title: "Invalid critical percentage",
-        description: "Critical percentage must be between 1 and 100.",
-        variant: "destructive",
-      });
-      return;
-    }
-    
-    if (warningNum >= criticalNum) {
-      toast({
-        title: "Invalid percentages",
-        description: "Warning percentage must be less than critical percentage.",
-        variant: "destructive",
-      });
-      return;
-    }
-    
-    updateMutation.mutate({
-      budgetWarningPercentage: warningNum,
-      budgetCriticalPercentage: criticalNum,
-      emailNotifications,
-      inAppNotifications,
-    });
   };
 
-  if (isLoading) {
-    return (
-      <Card>
-        <CardHeader>
-          <div className="h-6 w-48 bg-gray-200 rounded animate-pulse" />
-          <div className="h-4 w-64 bg-gray-200 rounded animate-pulse" />
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            {[...Array(4)].map((_, i) => (
-              <div key={i} className="space-y-2">
-                <div className="h-4 w-32 bg-gray-200 rounded animate-pulse" />
-                <div className="h-10 w-full bg-gray-200 rounded animate-pulse" />
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
+  const handleRequestPermission = async () => {
+    const granted = await requestPermission();
+    if (granted) {
+      toast({
+        title: t("common.success"),
+        description: "Desktop notifications enabled successfully.",
+      });
+    } else {
+      toast({
+        title: t("common.warning"),
+        description: "Desktop notifications permission was denied.",
+        variant: "destructive",
+      });
+    }
+  };
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
+        <CardTitle className={cn("flex items-center gap-2", isRTL && "flex-row-reverse")}>
           <Settings className="h-5 w-5" />
-          Notification Settings
+          {t("notifications.settings")}
         </CardTitle>
         <CardDescription>
-          Configure when and how you receive budget alerts for your campaigns
+          Configure when and how you receive notifications
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="budgetWarning">Budget Warning Threshold (%)</Label>
-              <Input
-                id="budgetWarning"
-                type="number"
-                min="1"
-                max="100"
-                value={budgetWarning}
-                onChange={(e) => setBudgetWarning(e.target.value)}
-                placeholder="80"
-                required
-              />
+      <CardContent className="space-y-6">
+        {/* General Settings */}
+        <div className="space-y-4">
+          <h4 className="text-sm font-medium">General Settings</h4>
+          
+          <div className={cn("flex items-center justify-between", isRTL && "flex-row-reverse")}>
+            <div className="space-y-0.5">
+              <Label htmlFor="enabled">Enable Notifications</Label>
               <p className="text-sm text-muted-foreground">
-                Get warned when campaigns reach this percentage of their budget
+                Turn on/off all notifications
               </p>
             </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="budgetCritical">Budget Critical Threshold (%)</Label>
-              <Input
-                id="budgetCritical"
-                type="number"
-                min="1"
-                max="100"
-                value={budgetCritical}
-                onChange={(e) => setBudgetCritical(e.target.value)}
-                placeholder="95"
-                required
-              />
-              <p className="text-sm text-muted-foreground">
-                Get critical alerts when campaigns reach this percentage of their budget
-              </p>
-            </div>
+            <Switch
+              id="enabled"
+              checked={preferences.enabled}
+              onCheckedChange={(enabled) => updatePreferences({ enabled })}
+            />
           </div>
 
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <Label htmlFor="emailNotifications">Email Notifications</Label>
-                <p className="text-sm text-muted-foreground">
-                  Receive budget alerts via email
-                </p>
-              </div>
-              <Switch
-                id="emailNotifications"
-                checked={emailNotifications}
-                onCheckedChange={setEmailNotifications}
-              />
+          <div className={cn("flex items-center justify-between", isRTL && "flex-row-reverse")}>
+            <div className="space-y-0.5">
+              <Label htmlFor="sound">Sound Notifications</Label>
+              <p className="text-sm text-muted-foreground">
+                Play sound when receiving notifications
+              </p>
             </div>
+            <Switch
+              id="sound"
+              checked={preferences.sound}
+              onCheckedChange={(sound) => updatePreferences({ sound })}
+              disabled={!preferences.enabled}
+            />
+          </div>
 
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <Label htmlFor="inAppNotifications">In-App Notifications</Label>
-                <p className="text-sm text-muted-foreground">
-                  Show budget alerts in the application
-                </p>
-              </div>
+          <div className={cn("flex items-center justify-between", isRTL && "flex-row-reverse")}>
+            <div className="space-y-0.5">
+              <Label htmlFor="desktop">Desktop Notifications</Label>
+              <p className="text-sm text-muted-foreground">
+                Show desktop notifications when app is not active
+              </p>
+            </div>
+            <div className={cn("flex items-center gap-2", isRTL && "flex-row-reverse")}>
+              {!hasPermission && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleRequestPermission}
+                >
+                  <Bell className={cn("h-3 w-3", isRTL ? "ml-1" : "mr-1")} />
+                  Enable
+                </Button>
+              )}
               <Switch
-                id="inAppNotifications"
-                checked={inAppNotifications}
-                onCheckedChange={setInAppNotifications}
+                id="desktop"
+                checked={preferences.desktop && hasPermission}
+                onCheckedChange={(desktop) => updatePreferences({ desktop })}
+                disabled={!preferences.enabled || !hasPermission}
               />
             </div>
           </div>
 
-          <Button type="submit" disabled={updateMutation.isPending}>
-            <Save className="mr-2 h-4 w-4" />
-            {updateMutation.isPending ? "Saving..." : "Save Settings"}
-          </Button>
-        </form>
+          <div className={cn("flex items-center justify-between", isRTL && "flex-row-reverse")}>
+            <div className="space-y-0.5">
+              <Label htmlFor="email">Email Notifications</Label>
+              <p className="text-sm text-muted-foreground">
+                Receive important notifications via email
+              </p>
+            </div>
+            <Switch
+              id="email"
+              checked={preferences.email}
+              onCheckedChange={(email) => updatePreferences({ email })}
+              disabled={!preferences.enabled}
+            />
+          </div>
+        </div>
+
+        {/* Category Settings */}
+        <div className="space-y-4">
+          <h4 className="text-sm font-medium">Notification Categories</h4>
+          
+          <div className={cn("flex items-center justify-between", isRTL && "flex-row-reverse")}>
+            <div className="space-y-0.5">
+              <Label htmlFor="budget">Budget Alerts</Label>
+              <p className="text-sm text-muted-foreground">
+                Notifications about budget warnings and limits
+              </p>
+            </div>
+            <Switch
+              id="budget"
+              checked={preferences.categories.budget}
+              onCheckedChange={(budget) => 
+                updatePreferences({ 
+                  categories: { ...preferences.categories, budget } 
+                })
+              }
+              disabled={!preferences.enabled}
+            />
+          </div>
+
+          <div className={cn("flex items-center justify-between", isRTL && "flex-row-reverse")}>
+            <div className="space-y-0.5">
+              <Label htmlFor="campaigns">Campaign Updates</Label>
+              <p className="text-sm text-muted-foreground">
+                Notifications about campaign status changes
+              </p>
+            </div>
+            <Switch
+              id="campaigns"
+              checked={preferences.categories.campaigns}
+              onCheckedChange={(campaigns) => 
+                updatePreferences({ 
+                  categories: { ...preferences.categories, campaigns } 
+                })
+              }
+              disabled={!preferences.enabled}
+            />
+          </div>
+
+          <div className={cn("flex items-center justify-between", isRTL && "flex-row-reverse")}>
+            <div className="space-y-0.5">
+              <Label htmlFor="system">System Notifications</Label>
+              <p className="text-sm text-muted-foreground">
+                System updates and maintenance notifications
+              </p>
+            </div>
+            <Switch
+              id="system"
+              checked={preferences.categories.system}
+              onCheckedChange={(system) => 
+                updatePreferences({ 
+                  categories: { ...preferences.categories, system } 
+                })
+              }
+              disabled={!preferences.enabled}
+            />
+          </div>
+
+          <div className={cn("flex items-center justify-between", isRTL && "flex-row-reverse")}>
+            <div className="space-y-0.5">
+              <Label htmlFor="team">Team Activities</Label>
+              <p className="text-sm text-muted-foreground">
+                Notifications about team member activities
+              </p>
+            </div>
+            <Switch
+              id="team"
+              checked={preferences.categories.team}
+              onCheckedChange={(team) => 
+                updatePreferences({ 
+                  categories: { ...preferences.categories, team } 
+                })
+              }
+              disabled={!preferences.enabled}
+            />
+          </div>
+        </div>
+
+        {/* Permission Status */}
+        {!hasPermission && (
+          <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+            <div className={cn("flex items-start gap-3", isRTL && "flex-row-reverse")}>
+              <Bell className="h-5 w-5 text-yellow-600 mt-0.5" />
+              <div>
+                <h5 className="font-medium text-yellow-900">Desktop Notifications Disabled</h5>
+                <p className="text-sm text-yellow-700 mt-1">
+                  To receive desktop notifications, please enable them in your browser settings.
+                </p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-2"
+                  onClick={handleRequestPermission}
+                >
+                  Enable Desktop Notifications
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <Button onClick={handleSave} disabled={isLoading} className="w-full">
+          <Save className={cn("h-4 w-4", isRTL ? "ml-2" : "mr-2")} />
+          {isLoading ? t("common.loading") : t("common.save")}
+        </Button>
       </CardContent>
     </Card>
   );

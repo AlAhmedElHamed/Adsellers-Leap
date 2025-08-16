@@ -1,0 +1,261 @@
+import { useState, useEffect, createContext, useContext, ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
+import type { UserRole } from "~backend/teams/types";
+
+interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  avatar?: string;
+  emailVerified: boolean;
+  twoFactorEnabled: boolean;
+}
+
+interface AuthContextType {
+  user: User | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  login: (email: string, password: string, twoFactorCode?: string) => Promise<void>;
+  register: (userData: RegisterData) => Promise<void>;
+  logout: () => void;
+  forgotPassword: (email: string) => Promise<void>;
+  resetPassword: (token: string, password: string) => Promise<void>;
+  verifyEmail: (token: string) => Promise<void>;
+  resendVerification: (email: string) => Promise<void>;
+  updateProfile: (data: Partial<User>) => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  enableTwoFactor: () => Promise<{ qrCode: string; secret: string }>;
+  verifyTwoFactor: (code: string) => Promise<void>;
+  disableTwoFactor: (password: string) => Promise<void>;
+}
+
+interface RegisterData {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  companyName?: string;
+  role?: string;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    // Check for existing session on mount
+    checkAuthStatus();
+  }, []);
+
+  const checkAuthStatus = async () => {
+    try {
+      const token = localStorage.getItem("authToken");
+      if (!token) {
+        setIsLoading(false);
+        return;
+      }
+
+      // Simulate API call to verify token and get user data
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Mock user data based on stored token
+      const mockUser: User = {
+        id: "demo-user-id",
+        name: "John Doe",
+        email: "john@example.com",
+        role: "media_buyer",
+        emailVerified: true,
+        twoFactorEnabled: false,
+      };
+      
+      setUser(mockUser);
+    } catch (error) {
+      localStorage.removeItem("authToken");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const login = async (email: string, password: string, twoFactorCode?: string) => {
+    setIsLoading(true);
+    try {
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Mock different user roles based on email
+      let role: UserRole = "media_buyer";
+      if (email.includes("superadmin")) role = "superadmin";
+      else if (email.includes("admin")) role = "admin";
+      else if (email.includes("agency")) role = "agency";
+      else if (email.includes("support")) role = "support";
+
+      const mockUser: User = {
+        id: "demo-user-id",
+        name: email.split("@")[0],
+        email,
+        role,
+        emailVerified: true,
+        twoFactorEnabled: false,
+      };
+
+      setUser(mockUser);
+      localStorage.setItem("authToken", "mock-jwt-token");
+      
+      // Role-based redirect
+      const redirectPath = role === "superadmin" ? "/" : 
+                          role === "admin" ? "/" :
+                          role === "agency" ? "/" :
+                          role === "support" ? "/" : "/";
+      
+      navigate(redirectPath);
+    } catch (error) {
+      throw new Error("Invalid credentials");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const register = async (userData: RegisterData) => {
+    setIsLoading(true);
+    try {
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // Check if email already exists
+      if (userData.email === "existing@example.com") {
+        throw new Error("An account with this email already exists.");
+      }
+      
+      // Registration successful - user needs to verify email
+    } catch (error) {
+      throw error;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const logout = () => {
+    setUser(null);
+    localStorage.removeItem("authToken");
+    navigate("/login");
+  };
+
+  const forgotPassword = async (email: string) => {
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    
+    if (email === "nonexistent@example.com") {
+      throw new Error("No account found with this email address.");
+    }
+  };
+
+  const resetPassword = async (token: string, password: string) => {
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    if (token === "invalid") {
+      throw new Error("Invalid or expired reset token.");
+    }
+  };
+
+  const verifyEmail = async (token: string) => {
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    if (token === "expired") {
+      throw new Error("Verification link has expired.");
+    } else if (token === "invalid") {
+      throw new Error("Invalid verification link.");
+    }
+  };
+
+  const resendVerification = async (email: string) => {
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1500));
+  };
+
+  const updateProfile = async (data: Partial<User>) => {
+    setIsLoading(true);
+    try {
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      setUser(prev => prev ? { ...prev, ...data } : null);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const changePassword = async (currentPassword: string, newPassword: string) => {
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    if (currentPassword !== "currentpass") {
+      throw new Error("Current password is incorrect.");
+    }
+  };
+
+  const enableTwoFactor = async () => {
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    return {
+      qrCode: "data:image/png;base64,mock-qr-code",
+      secret: "MOCK2FA3SECRET4KEY5"
+    };
+  };
+
+  const verifyTwoFactor = async (code: string) => {
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    if (code !== "123456") {
+      throw new Error("Invalid verification code.");
+    }
+    
+    setUser(prev => prev ? { ...prev, twoFactorEnabled: true } : null);
+  };
+
+  const disableTwoFactor = async (password: string) => {
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    if (password !== "password") {
+      throw new Error("Incorrect password.");
+    }
+    
+    setUser(prev => prev ? { ...prev, twoFactorEnabled: false } : null);
+  };
+
+  const value: AuthContextType = {
+    user,
+    isAuthenticated: !!user,
+    isLoading,
+    login,
+    register,
+    logout,
+    forgotPassword,
+    resetPassword,
+    verifyEmail,
+    resendVerification,
+    updateProfile,
+    changePassword,
+    enableTwoFactor,
+    verifyTwoFactor,
+    disableTwoFactor,
+  };
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+  return context;
+}
