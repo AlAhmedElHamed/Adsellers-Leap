@@ -1,10 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import backend from "~backend/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Plug, Link, Unlink } from "lucide-react";
 import type { Platform } from "~backend/integrations/types";
+import { useToast } from "@/components/ui/use-toast";
 
 const platformInfo = {
   google: { name: "Google Ads", icon: "https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png" },
@@ -19,6 +20,51 @@ export default function ConnectionManager() {
     queryKey: ["integrations-connections"],
     queryFn: () => backend.integrations.listConnections(),
   });
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  const getOAuthURLMutation = useMutation({
+    mutationFn: backend.integrations.getOAuthURL,
+    onSuccess: (data) => {
+      window.location.href = data.url;
+    },
+    onError: (error) => {
+      console.error("Failed to get OAuth URL:", error);
+      toast({
+        title: "Connection Error",
+        description: "Could not initiate connection. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const disconnectMutation = useMutation({
+    mutationFn: backend.integrations.disconnect,
+    onSuccess: (data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["integrations-connections"] });
+      toast({
+        title: "Disconnected",
+        description: `The ${variables.platform} integration has been disconnected.`,
+      });
+    },
+    onError: (error) => {
+      console.error("Failed to disconnect:", error);
+      toast({
+        title: "Disconnection Error",
+        description: "Could not disconnect the platform. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleConnect = (platform: Platform) => {
+    const redirectUri = `${window.location.origin}/settings/integrations/callback/${platform}`;
+    getOAuthURLMutation.mutate({ platform, redirectUri });
+  };
+
+  const handleDisconnect = (platform: Platform) => {
+    disconnectMutation.mutate({ platform });
+  };
 
   const connections = data?.connections || [];
 
@@ -57,7 +103,11 @@ export default function ConnectionManager() {
                   </Badge>
                 </div>
               </div>
-              <Button variant={isConnected ? "destructive" : "default"}>
+              <Button 
+                variant={isConnected ? "destructive" : "default"}
+                onClick={() => isConnected ? handleDisconnect(platform as Platform) : handleConnect(platform as Platform)}
+                disabled={getOAuthURLMutation.isPending || disconnectMutation.isPending}
+              >
                 {isConnected ? (
                   <>
                     <Unlink className="mr-2 h-4 w-4" />

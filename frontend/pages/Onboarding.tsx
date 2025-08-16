@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "../hooks/useAuth";
 import type { UserRole } from "~backend/teams/types";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -8,6 +8,10 @@ import StepWelcome from "../components/onboarding/StepWelcome";
 import StepConnectPlatform from "../components/onboarding/StepConnectPlatform";
 import StepInviteTeam from "../components/onboarding/StepInviteTeam";
 import StepFinish from "../components/onboarding/StepFinish";
+import { useLocation } from "react-router-dom";
+import { useToast } from "@/components/ui/use-toast";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { AlertCircle } from "lucide-react";
 
 const stepsByRole: Record<UserRole, string[]> = {
   superadmin: ['welcome', 'finish'],
@@ -20,6 +24,18 @@ const stepsByRole: Record<UserRole, string[]> = {
 export default function Onboarding() {
   const { user, completeOnboarding } = useAuth();
   const [stepIndex, setStepIndex] = useState(0);
+  const location = useLocation();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    if (location.state?.error) {
+      toast({
+        title: "Connection Failed",
+        description: location.state.error,
+        variant: "destructive",
+      });
+    }
+  }, [location.state, toast]);
 
   if (!user) return null;
 
@@ -59,6 +75,13 @@ export default function Onboarding() {
         <div className="flex justify-center mb-8">
           <Logo />
         </div>
+        {location.state?.error && (
+          <Alert variant="destructive" className="mb-4">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Connection Failed</AlertTitle>
+            <AlertDescription>{location.state.error}</AlertDescription>
+          </Alert>
+        )}
         <Card className="shadow-lg">
           <CardHeader>
             <Progress value={progress} className="w-full" />

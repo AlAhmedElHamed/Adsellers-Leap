@@ -1,9 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import backend from "~backend/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Link, Unlink, Loader2, CheckCircle } from "lucide-react";
 import type { Platform } from "~backend/integrations/types";
+import { useToast } from "@/components/ui/use-toast";
 
 const platformInfo = {
   google: { name: "Google Ads", icon: "https://www.google.com/images/branding/googlelogo/1x/googlelogo_color_272x92dp.png" },
@@ -23,6 +24,22 @@ export default function StepConnectPlatform({ onNext }: StepConnectPlatformProps
     queryFn: () => backend.integrations.listConnections(),
     refetchInterval: 3000, // Poll for connections every 3 seconds
   });
+  const { toast } = useToast();
+
+  const getOAuthURLMutation = useMutation({
+    mutationFn: backend.integrations.getOAuthURL,
+    onSuccess: (data) => {
+      window.location.href = data.url;
+    },
+    onError: (error) => {
+      console.error("Failed to get OAuth URL:", error);
+      toast({
+        title: "Connection Error",
+        description: "Could not initiate connection. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
 
   const connections = data?.connections || [];
   const isConnected = connections.some(c => c.status === "connected");
@@ -32,13 +49,8 @@ export default function StepConnectPlatform({ onNext }: StepConnectPlatformProps
   };
 
   const handleConnect = (platform: Platform) => {
-    // In a real app, this would open a new window for OAuth
-    alert(`Connecting to ${platformInfo[platform].name}... (This is a mock action)`);
-    // For demo purposes, we'll manually update the state after a delay
-    setTimeout(() => {
-      // This would be handled by the backend webhook in a real app
-      // Here we just refetch to simulate the update
-    }, 5000);
+    const redirectUri = `${window.location.origin}/onboarding/callback/${platform}`;
+    getOAuthURLMutation.mutate({ platform, redirectUri });
   };
 
   return (
@@ -67,7 +79,7 @@ export default function StepConnectPlatform({ onNext }: StepConnectPlatformProps
               <Button 
                 variant={platformIsConnected ? "outline" : "default"}
                 onClick={() => handleConnect(platform as Platform)}
-                disabled={platformIsConnected}
+                disabled={platformIsConnected || getOAuthURLMutation.isPending}
               >
                 {platformIsConnected ? (
                   <>

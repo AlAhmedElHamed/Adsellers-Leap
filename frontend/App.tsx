@@ -12,6 +12,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 import EmailVerification from "./pages/EmailVerification";
 import Unauthorized from "./pages/Unauthorized";
 import Onboarding from "./pages/Onboarding";
+import OnboardingOAuthCallback from "./pages/onboarding/OAuthCallback";
 
 // Role-specific dashboards
 import SuperAdminDashboard from "./pages/superadmin/Dashboard";
@@ -32,6 +33,7 @@ import SystemHealth from "./pages/superadmin/SystemHealth";
 import UserManagement from "./pages/superadmin/UserManagement";
 import Billing from "./pages/settings/Billing";
 import Integrations from "./pages/settings/Integrations";
+import OAuthCallback from "./pages/settings/OAuthCallback";
 import CreativeStudio from "./pages/mediabuyer/CreativeStudio";
 import OptimizationCenter from "./pages/mediabuyer/OptimizationCenter";
 import { Loader2 } from "lucide-react";
@@ -54,6 +56,7 @@ function AppRoutes() {
     return (
       <Routes>
         <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/onboarding/callback/:platform" element={<OnboardingOAuthCallback />} />
         <Route path="*" element={<Navigate to="/onboarding" replace />} />
       </Routes>
     );
@@ -161,6 +164,7 @@ function AppRoutes() {
       } />
       
       {/* Standalone Settings Routes for shared access */}
+      <Route path="/settings/integrations/callback/:platform" element={<OAuthCallback />} />
       <Route path="/settings/*" element={
         <ProtectedRoute>
           <Layout>
