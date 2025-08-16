@@ -1,4 +1,4 @@
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import backend from "~backend/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -25,6 +25,7 @@ export default function StepConnectPlatform({ onNext }: StepConnectPlatformProps
     refetchInterval: 3000, // Poll for connections every 3 seconds
   });
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const getOAuthURLMutation = useMutation({
     mutationFn: backend.integrations.getOAuthURL,
@@ -41,6 +42,22 @@ export default function StepConnectPlatform({ onNext }: StepConnectPlatformProps
     },
   });
 
+  const connectAllMutation = useMutation({
+    mutationFn: backend.integrations.connectAllForDev,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["integrations-connections"] });
+      onNext();
+    },
+    onError: (error) => {
+      console.error("Failed to connect all platforms:", error);
+      toast({
+        title: "Dev Skip Error",
+        description: "Could not skip platform connection.",
+        variant: "destructive",
+      });
+    }
+  });
+
   const connections = data?.connections || [];
   const isConnected = connections.some(c => c.status === "connected");
 
@@ -51,6 +68,10 @@ export default function StepConnectPlatform({ onNext }: StepConnectPlatformProps
   const handleConnect = (platform: Platform) => {
     const redirectUri = `${window.location.origin}/onboarding/callback/${platform}`;
     getOAuthURLMutation.mutate({ platform, redirectUri });
+  };
+
+  const handleSkip = () => {
+    connectAllMutation.mutate();
   };
 
   return (
@@ -98,7 +119,17 @@ export default function StepConnectPlatform({ onNext }: StepConnectPlatformProps
         })}
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex justify-between items-center">
+        <Button variant="ghost" onClick={handleSkip} disabled={connectAllMutation.isPending}>
+          {connectAllMutation.isPending ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Skipping...
+            </>
+          ) : (
+            "Skip for now (Dev)"
+          )}
+        </Button>
         <Button onClick={onNext} disabled={!isConnected || isLoading}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Next
