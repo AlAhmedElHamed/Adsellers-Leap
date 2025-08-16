@@ -35,10 +35,10 @@ import Integrations from "./pages/settings/Integrations";
 const queryClient = new QueryClient();
 
 function AppRoutes() {
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
   const getHomeRoute = () => {
-    if (!user) return "/login";
+    if (!isAuthenticated || !user) return "/login";
     switch (user.role) {
       case "superadmin": return "/superadmin";
       case "admin": return "/admin";
@@ -69,7 +69,7 @@ function AppRoutes() {
               <Route path="/" element={<SuperAdminDashboard />} />
               <Route path="/users" element={<UserManagement />} />
               <Route path="/health" element={<SystemHealth />} />
-              <Route path="/settings" element={<Settings />} />
+              <Route path="/settings/*" element={<Settings />} />
             </Routes>
           </Layout>
         </ProtectedRoute>
@@ -81,7 +81,7 @@ function AppRoutes() {
           <Layout>
             <Routes>
               <Route path="/" element={<AdminDashboard />} />
-              <Route path="/settings" element={<Settings />} />
+              <Route path="/settings/*" element={<Settings />} />
             </Routes>
           </Layout>
         </ProtectedRoute>
@@ -92,14 +92,14 @@ function AppRoutes() {
         <ProtectedRoute requiredRoles={["agency"]}>
           <Layout>
             <Routes>
-              <Route path="/" element={<AgencyDashboard />} />
+              <Route path="/" element={<AgencyDashboard currentUserId={user?.id || ''} />} />
               <Route path="/campaigns" element={<Campaigns />} />
               <Route path="/campaigns/:id" element={<CampaignDetails />} />
               <Route path="/leads" element={<Leads />} />
               <Route path="/analytics" element={<Analytics />} />
               <Route path="/team" element={<Team />} />
               <Route path="/projects" element={<Projects />} />
-              <Route path="/settings" element={<Settings />} />
+              <Route path="/settings/*" element={<Settings />} />
             </Routes>
           </Layout>
         </ProtectedRoute>
@@ -115,7 +115,7 @@ function AppRoutes() {
               <Route path="/campaigns/:id" element={<CampaignDetails />} />
               <Route path="/leads" element={<Leads />} />
               <Route path="/analytics" element={<Analytics />} />
-              <Route path="/settings" element={<Settings />} />
+              <Route path="/settings/*" element={<Settings />} />
             </Routes>
           </Layout>
         </ProtectedRoute>
@@ -127,21 +127,17 @@ function AppRoutes() {
           <Layout>
             <Routes>
               <Route path="/" element={<SupportDashboard />} />
-              <Route path="/settings" element={<Settings />} />
+              <Route path="/settings/*" element={<Settings />} />
             </Routes>
           </Layout>
         </ProtectedRoute>
       } />
-
-      {/* Shared settings routes accessible by multiple roles */}
+      
+      {/* Standalone Settings Routes for shared access */}
       <Route path="/settings/*" element={
         <ProtectedRoute>
           <Layout>
-            <Routes>
-              <Route path="/" element={<Settings />} />
-              <Route path="/billing" element={<Billing />} />
-              <Route path="/integrations" element={<Integrations />} />
-            </Routes>
+            <Settings />
           </Layout>
         </ProtectedRoute>
       } />

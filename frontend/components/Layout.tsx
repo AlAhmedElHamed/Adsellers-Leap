@@ -56,8 +56,6 @@ interface NavigationItem {
 }
 
 const getNavigation = (role: UserRole): NavigationItem[] => {
-  const baseHref = `/${role}`;
-  
   const allNavItems: NavigationItem[] = [
     // Super Admin
     { name: "Dashboard", nameKey: "nav.dashboard", href: "/superadmin", icon: BarChart3, roles: ["superadmin"] },
