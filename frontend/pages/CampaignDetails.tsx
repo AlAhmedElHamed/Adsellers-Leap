@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import backend from "~backend/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,6 +14,7 @@ import OptimizationRecommendations from "../components/OptimizationRecommendatio
 export default function CampaignDetails() {
   const { id } = useParams<{ id: string }>();
   const campaignId = parseInt(id || "0");
+  const navigate = useNavigate();
 
   const { data: campaign, isLoading: campaignLoading } = useQuery({
     queryKey: ["campaign", campaignId],
@@ -54,12 +55,10 @@ export default function CampaignDetails() {
     return (
       <div className="text-center py-12">
         <p className="text-muted-foreground">Campaign not found</p>
-        <Link to="/campaigns">
-          <Button className="mt-4">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Campaigns
-          </Button>
-        </Link>
+        <Button className="mt-4" onClick={() => navigate(-1)}>
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to Campaigns
+        </Button>
       </div>
     );
   }
@@ -92,11 +91,9 @@ export default function CampaignDetails() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Link to="/campaigns">
-            <Button variant="outline" size="icon">
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
-          </Link>
+          <Button variant="outline" size="icon" onClick={() => navigate(-1)}>
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
           <div>
             <h1 className="text-3xl font-bold tracking-tight">{campaign.name}</h1>
             <div className="flex items-center gap-2 mt-1">

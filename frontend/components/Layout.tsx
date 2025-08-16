@@ -74,10 +74,10 @@ const getNavigation = (role: UserRole): NavigationItem[] => {
     { name: "Team", nameKey: "nav.team", href: "/agency/team", icon: UserCheck, roles: ["agency"] },
     
     // Media Buyer
-    { name: "Dashboard", nameKey: "nav.dashboard", href: "/mediabuyer", icon: BarChart3, roles: ["media_buyer"] },
-    { name: "Campaigns", nameKey: "nav.campaigns", href: "/mediabuyer/campaigns", icon: Target, roles: ["media_buyer"] },
-    { name: "Leads", nameKey: "nav.leads", href: "/mediabuyer/leads", icon: Users, roles: ["media_buyer"] },
-    { name: "Analytics", nameKey: "nav.analytics", href: "/mediabuyer/analytics", icon: TrendingUp, roles: ["media_buyer"] },
+    { name: "Dashboard", nameKey: "nav.dashboard", href: "/media_buyer", icon: BarChart3, roles: ["media_buyer"] },
+    { name: "Campaigns", nameKey: "nav.campaigns", href: "/media_buyer/campaigns", icon: Target, roles: ["media_buyer"] },
+    { name: "Leads", nameKey: "nav.leads", href: "/media_buyer/leads", icon: Users, roles: ["media_buyer"] },
+    { name: "Analytics", nameKey: "nav.analytics", href: "/media_buyer/analytics", icon: TrendingUp, roles: ["media_buyer"] },
     
     // Support
     { name: "Dashboard", nameKey: "nav.dashboard", href: "/support", icon: BarChart3, roles: ["support"] },

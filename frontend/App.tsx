@@ -43,7 +43,7 @@ function AppRoutes() {
       case "superadmin": return "/superadmin";
       case "admin": return "/admin";
       case "agency": return "/agency";
-      case "media_buyer": return "/mediabuyer";
+      case "media_buyer": return "/media_buyer";
       case "support": return "/support";
       default: return "/login";
     }
@@ -106,7 +106,7 @@ function AppRoutes() {
       } />
 
       {/* Media Buyer Routes */}
-      <Route path="/mediabuyer/*" element={
+      <Route path="/media_buyer/*" element={
         <ProtectedRoute requiredRoles={["media_buyer"]}>
           <Layout>
             <Routes>

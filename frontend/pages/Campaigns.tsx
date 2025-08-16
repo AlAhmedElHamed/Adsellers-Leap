@@ -136,7 +136,7 @@ export default function Campaigns() {
       {/* Campaigns Grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {filteredCampaigns.map((campaign) => (
-          <Link key={campaign.id} to={`/campaigns/${campaign.id}`}>
+          <Link key={campaign.id} to={`${campaign.id}`}>
             <Card className="hover:shadow-md transition-shadow cursor-pointer">
               <CardHeader>
                 <div className="flex justify-between items-start">
