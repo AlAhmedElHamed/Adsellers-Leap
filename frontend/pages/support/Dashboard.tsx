@@ -20,7 +20,8 @@ import {
   Server,
   Zap
 } from "lucide-react";
-import { formatTimeAgo } from "../utils/format";
+import { formatTimeAgo } from "../../utils/format";
+import SystemHealthMonitor from "../../components/system/SystemHealthMonitor";
 
 export default function SupportDashboard() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -362,87 +363,7 @@ export default function SupportDashboard() {
         </TabsContent>
 
         <TabsContent value="system-status" className="space-y-6">
-          <div className="grid gap-6 md:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Server className="h-5 w-5" />
-                  System Services
-                </CardTitle>
-                <CardDescription>
-                  Core platform services and their status
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                {systemLoading ? (
-                  <div className="space-y-3">
-                    {[...Array(6)].map((_, i) => (
-                      <div key={i} className="h-16 bg-gray-200 rounded animate-pulse" />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {systemStatus?.services.map((service, index) => (
-                      <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                        <div className="flex items-center gap-3">
-                          <Database className="h-4 w-4 text-muted-foreground" />
-                          <div>
-                            <p className="font-medium">{service.name}</p>
-                            <p className="text-sm text-muted-foreground">
-                              Uptime: {service.uptime} • Response: {service.responseTime}
-                            </p>
-                          </div>
-                        </div>
-                        <Badge className={getServiceStatusColor(service.status)}>
-                          {service.status}
-                        </Badge>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Zap className="h-5 w-5" />
-                  Platform Integrations
-                </CardTitle>
-                <CardDescription>
-                  Third-party advertising platform connections
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                {systemLoading ? (
-                  <div className="space-y-3">
-                    {[...Array(5)].map((_, i) => (
-                      <div key={i} className="h-16 bg-gray-200 rounded animate-pulse" />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {systemStatus?.integrations.map((integration, index) => (
-                      <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                        <div className="flex items-center gap-3">
-                          <Activity className="h-4 w-4 text-muted-foreground" />
-                          <div>
-                            <p className="font-medium">{integration.name}</p>
-                            <p className="text-sm text-muted-foreground">
-                              Last sync: {integration.lastSync}
-                            </p>
-                          </div>
-                        </div>
-                        <Badge className={getServiceStatusColor(integration.status)}>
-                          {integration.status}
-                        </Badge>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
+          <SystemHealthMonitor />
         </TabsContent>
 
         <TabsContent value="knowledge-base" className="space-y-6">

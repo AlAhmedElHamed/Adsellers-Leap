@@ -12,7 +12,8 @@ export const get = api<GetCampaignRequest, Campaign>(
   async (req) => {
     const campaign = await campaignsDB.queryRow<Campaign>`
       SELECT id, name, platform, status, budget, spent, start_date as "startDate", end_date as "endDate", 
-             target_audience as "targetAudience", created_at as "createdAt", updated_at as "updatedAt"
+             target_audience as "targetAudience", created_at as "createdAt", updated_at as "updatedAt",
+             project_id as "projectId"
       FROM campaigns 
       WHERE id = ${req.id}
     `;

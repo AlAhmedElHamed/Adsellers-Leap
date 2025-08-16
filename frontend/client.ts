@@ -36,10 +36,14 @@ export class Client {
     public readonly ai: ai.ServiceClient
     public readonly analytics: analytics.ServiceClient
     public readonly automation: automation.ServiceClient
+    public readonly billing: billing.ServiceClient
     public readonly campaigns: campaigns.ServiceClient
+    public readonly integrations: integrations.ServiceClient
     public readonly leads: leads.ServiceClient
     public readonly notifications: notifications.ServiceClient
+    public readonly projects: projects.ServiceClient
     public readonly realtime: realtime.ServiceClient
+    public readonly system: system.ServiceClient
     public readonly teams: teams.ServiceClient
     private readonly options: ClientOptions
     private readonly target: string
@@ -58,10 +62,14 @@ export class Client {
         this.ai = new ai.ServiceClient(base)
         this.analytics = new analytics.ServiceClient(base)
         this.automation = new automation.ServiceClient(base)
+        this.billing = new billing.ServiceClient(base)
         this.campaigns = new campaigns.ServiceClient(base)
+        this.integrations = new integrations.ServiceClient(base)
         this.leads = new leads.ServiceClient(base)
         this.notifications = new notifications.ServiceClient(base)
+        this.projects = new projects.ServiceClient(base)
         this.realtime = new realtime.ServiceClient(base)
+        this.system = new system.ServiceClient(base)
         this.teams = new teams.ServiceClient(base)
     }
 
@@ -322,6 +330,83 @@ export namespace automation {
 /**
  * Import the endpoint handlers to derive the types for the client.
  */
+import { listInvoices as api_billing_invoices_listInvoices } from "~backend/billing/invoices";
+import {
+    createCheckoutSession as api_billing_subscriptions_createCheckoutSession,
+    createPortalSession as api_billing_subscriptions_createPortalSession
+} from "~backend/billing/subscriptions";
+import { stripeWebhook as api_billing_webhooks_stripeWebhook } from "~backend/billing/webhooks";
+
+export namespace billing {
+
+    export class ServiceClient {
+        private baseClient: BaseClient
+
+        constructor(baseClient: BaseClient) {
+            this.baseClient = baseClient
+            this.createCheckoutSession = this.createCheckoutSession.bind(this)
+            this.createPortalSession = this.createPortalSession.bind(this)
+            this.listInvoices = this.listInvoices.bind(this)
+            this.stripeWebhook = this.stripeWebhook.bind(this)
+        }
+
+        /**
+         * Creates a Stripe Checkout session for a new subscription.
+         */
+        public async createCheckoutSession(params: RequestType<typeof api_billing_subscriptions_createCheckoutSession>): Promise<ResponseType<typeof api_billing_subscriptions_createCheckoutSession>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/billing/checkout-session`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_billing_subscriptions_createCheckoutSession>
+        }
+
+        /**
+         * Creates a Stripe Customer Portal session for managing subscriptions.
+         */
+        public async createPortalSession(params: RequestType<typeof api_billing_subscriptions_createPortalSession>): Promise<ResponseType<typeof api_billing_subscriptions_createPortalSession>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/billing/portal-session`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_billing_subscriptions_createPortalSession>
+        }
+
+        /**
+         * Lists invoices for a team.
+         */
+        public async listInvoices(params: RequestType<typeof api_billing_invoices_listInvoices>): Promise<ResponseType<typeof api_billing_invoices_listInvoices>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                limit:  params.limit === undefined ? undefined : String(params.limit),
+                offset: params.offset === undefined ? undefined : String(params.offset),
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/billing/invoices/${encodeURIComponent(params.teamId)}`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_billing_invoices_listInvoices>
+        }
+
+        /**
+         * Handles incoming webhooks from Stripe to keep subscription data in sync.
+         */
+        public async stripeWebhook(params: RequestType<typeof api_billing_webhooks_stripeWebhook>): Promise<ResponseType<typeof api_billing_webhooks_stripeWebhook>> {
+            // Convert our params into the objects we need for the request
+            const headers = makeRecord<string, string>({
+                "stripe-signature": params.stripeSignature,
+            })
+
+            // Construct the body with only the fields which we want encoded within the body (excluding query string or header fields)
+            const body: Record<string, any> = {
+                body: params.body,
+            }
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/billing/stripe-webhook`, {headers, method: "POST", body: JSON.stringify(body)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_billing_webhooks_stripeWebhook>
+        }
+    }
+}
+
+/**
+ * Import the endpoint handlers to derive the types for the client.
+ */
 import { create as api_campaigns_create_create } from "~backend/campaigns/create";
 import { deleteCampaign as api_campaigns_delete_deleteCampaign } from "~backend/campaigns/delete";
 import { get as api_campaigns_get_get } from "~backend/campaigns/get";
@@ -373,10 +458,11 @@ export namespace campaigns {
         public async list(params: RequestType<typeof api_campaigns_list_list>): Promise<ResponseType<typeof api_campaigns_list_list>> {
             // Convert our params into the objects we need for the request
             const query = makeRecord<string, string | string[]>({
-                limit:    params.limit === undefined ? undefined : String(params.limit),
-                offset:   params.offset === undefined ? undefined : String(params.offset),
-                platform: params.platform === undefined ? undefined : String(params.platform),
-                status:   params.status === undefined ? undefined : String(params.status),
+                limit:     params.limit === undefined ? undefined : String(params.limit),
+                offset:    params.offset === undefined ? undefined : String(params.offset),
+                platform:  params.platform === undefined ? undefined : String(params.platform),
+                projectId: params.projectId === undefined ? undefined : String(params.projectId),
+                status:    params.status === undefined ? undefined : String(params.status),
             })
 
             // Now make the actual call to the API
@@ -393,6 +479,7 @@ export namespace campaigns {
                 budget:         params.budget,
                 endDate:        params.endDate,
                 name:           params.name,
+                projectId:      params.projectId,
                 status:         params.status,
                 targetAudience: params.targetAudience,
             }
@@ -400,6 +487,71 @@ export namespace campaigns {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/campaigns/${encodeURIComponent(params.id)}`, {method: "PUT", body: JSON.stringify(body)})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_campaigns_update_update>
+        }
+    }
+}
+
+/**
+ * Import the endpoint handlers to derive the types for the client.
+ */
+import {
+    disconnect as api_integrations_connections_disconnect,
+    listConnections as api_integrations_connections_listConnections
+} from "~backend/integrations/connections";
+import {
+    getOAuthURL as api_integrations_oauth_getOAuthURL,
+    oauthCallback as api_integrations_oauth_oauthCallback
+} from "~backend/integrations/oauth";
+
+export namespace integrations {
+
+    export class ServiceClient {
+        private baseClient: BaseClient
+
+        constructor(baseClient: BaseClient) {
+            this.baseClient = baseClient
+            this.disconnect = this.disconnect.bind(this)
+            this.getOAuthURL = this.getOAuthURL.bind(this)
+            this.listConnections = this.listConnections.bind(this)
+            this.oauthCallback = this.oauthCallback.bind(this)
+        }
+
+        /**
+         * Disconnects a platform integration.
+         */
+        public async disconnect(params: RequestType<typeof api_integrations_connections_disconnect>): Promise<void> {
+            await this.baseClient.callTypedAPI(`/integrations/disconnect`, {method: "POST", body: JSON.stringify(params)})
+        }
+
+        /**
+         * Gets the OAuth URL for a given platform to start the connection process.
+         */
+        public async getOAuthURL(params: RequestType<typeof api_integrations_oauth_getOAuthURL>): Promise<ResponseType<typeof api_integrations_oauth_getOAuthURL>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/integrations/oauth/url`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_integrations_oauth_getOAuthURL>
+        }
+
+        /**
+         * Lists all connections for the current user.
+         */
+        public async listConnections(): Promise<ResponseType<typeof api_integrations_connections_listConnections>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/integrations/connections`, {method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_integrations_connections_listConnections>
+        }
+
+        /**
+         * Handles the OAuth callback from the third-party platform.
+         */
+        public async oauthCallback(params: RequestType<typeof api_integrations_oauth_oauthCallback>): Promise<void> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                code:  params.code,
+                state: params.state,
+            })
+
+            await this.baseClient.callTypedAPI(`/integrations/oauth/callback/${encodeURIComponent(params.platform)}`, {query, method: "GET", body: undefined})
         }
     }
 }
@@ -586,6 +738,54 @@ export namespace notifications {
  * Import the endpoint handlers to derive the types for the client.
  */
 import {
+    create as api_projects_projects_create,
+    list as api_projects_projects_list
+} from "~backend/projects/projects";
+
+export namespace projects {
+
+    export class ServiceClient {
+        private baseClient: BaseClient
+
+        constructor(baseClient: BaseClient) {
+            this.baseClient = baseClient
+            this.create = this.create.bind(this)
+            this.list = this.list.bind(this)
+        }
+
+        /**
+         * Creates a new project.
+         */
+        public async create(params: RequestType<typeof api_projects_projects_create>): Promise<ResponseType<typeof api_projects_projects_create>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/projects`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_projects_projects_create>
+        }
+
+        /**
+         * Lists projects for a team.
+         */
+        public async list(params: RequestType<typeof api_projects_projects_list>): Promise<ResponseType<typeof api_projects_projects_list>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                clientId: params.clientId,
+                limit:    params.limit === undefined ? undefined : String(params.limit),
+                offset:   params.offset === undefined ? undefined : String(params.offset),
+                status:   params.status === undefined ? undefined : String(params.status),
+                teamId:   params.teamId,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/projects`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_projects_projects_list>
+        }
+    }
+}
+
+/**
+ * Import the endpoint handlers to derive the types for the client.
+ */
+import {
     getCampaignRealTimeMetrics as api_realtime_dashboard_getCampaignRealTimeMetrics,
     getRealTimeMetrics as api_realtime_dashboard_getRealTimeMetrics
 } from "~backend/realtime/dashboard";
@@ -617,6 +817,52 @@ export namespace realtime {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/realtime/dashboard`, {method: "GET", body: undefined})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_realtime_dashboard_getRealTimeMetrics>
+        }
+    }
+}
+
+/**
+ * Import the endpoint handlers to derive the types for the client.
+ */
+import {
+    getSystemHealth as api_system_diagnostics_getSystemHealth,
+    listErrorLogs as api_system_diagnostics_listErrorLogs
+} from "~backend/system/diagnostics";
+
+export namespace system {
+
+    export class ServiceClient {
+        private baseClient: BaseClient
+
+        constructor(baseClient: BaseClient) {
+            this.baseClient = baseClient
+            this.getSystemHealth = this.getSystemHealth.bind(this)
+            this.listErrorLogs = this.listErrorLogs.bind(this)
+        }
+
+        /**
+         * Gets the current system health and performance metrics.
+         */
+        public async getSystemHealth(): Promise<ResponseType<typeof api_system_diagnostics_getSystemHealth>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/system/health`, {method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_system_diagnostics_getSystemHealth>
+        }
+
+        /**
+         * Lists error logs from the system.
+         */
+        public async listErrorLogs(params: RequestType<typeof api_system_diagnostics_listErrorLogs>): Promise<ResponseType<typeof api_system_diagnostics_listErrorLogs>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                limit:       params.limit === undefined ? undefined : String(params.limit),
+                offset:      params.offset === undefined ? undefined : String(params.offset),
+                serviceName: params.serviceName,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/system/errors`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_system_diagnostics_listErrorLogs>
         }
     }
 }

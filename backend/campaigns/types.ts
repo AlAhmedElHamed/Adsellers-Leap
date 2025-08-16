@@ -11,6 +11,7 @@ export interface Campaign {
   startDate: Date;
   endDate?: Date;
   targetAudience?: any;
+  projectId?: number;
   createdAt: Date;
   updatedAt: Date;
 }

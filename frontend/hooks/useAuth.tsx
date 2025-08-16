@@ -63,7 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await new Promise(resolve => setTimeout(resolve, 1000));
       
       // Mock user data based on stored token
-      const mockUser: User = {
+      const mockUser: User = JSON.parse(localStorage.getItem("user") || "null") || {
         id: "demo-user-id",
         name: "John Doe",
         email: "john@example.com",
@@ -75,6 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(mockUser);
     } catch (error) {
       localStorage.removeItem("authToken");
+      localStorage.removeItem("user");
     } finally {
       setIsLoading(false);
     }
@@ -104,12 +105,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setUser(mockUser);
       localStorage.setItem("authToken", "mock-jwt-token");
+      localStorage.setItem("user", JSON.stringify(mockUser));
       
       // Role-based redirect
-      const redirectPath = role === "superadmin" ? "/" : 
-                          role === "admin" ? "/" :
-                          role === "agency" ? "/" :
-                          role === "support" ? "/" : "/";
+      const redirectPath = `/${role}`;
       
       navigate(redirectPath);
     } catch (error) {
@@ -141,6 +140,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     setUser(null);
     localStorage.removeItem("authToken");
+    localStorage.removeItem("user");
     navigate("/login");
   };
 

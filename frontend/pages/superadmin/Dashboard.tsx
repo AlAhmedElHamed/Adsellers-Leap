@@ -18,7 +18,9 @@ import {
   AlertTriangle,
   CheckCircle
 } from "lucide-react";
-import { formatCurrency, formatNumber } from "../utils/format";
+import { formatCurrency, formatNumber } from "../../utils/format";
+import SystemHealthMonitor from "../../components/system/SystemHealthMonitor";
+import UserDirectory from "../../components/admin/UserDirectory";
 
 export default function SuperAdminDashboard() {
   const { data: platformStats, isLoading: statsLoading } = useQuery({

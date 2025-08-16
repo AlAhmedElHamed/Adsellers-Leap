@@ -6,6 +6,7 @@ import type { Campaign, CampaignPlatform, CampaignStatus } from "./types";
 export interface ListCampaignsRequest {
   platform?: Query<CampaignPlatform>;
   status?: Query<CampaignStatus>;
+  projectId?: Query<number>;
   limit?: Query<number>;
   offset?: Query<number>;
 }
@@ -37,10 +38,17 @@ export const list = api<ListCampaignsRequest, ListCampaignsResponse>(
       params.push(req.status);
       paramIndex++;
     }
+
+    if (req.projectId) {
+      whereClause += whereClause ? ` AND project_id = $${paramIndex}` : `WHERE project_id = $${paramIndex}`;
+      params.push(req.projectId);
+      paramIndex++;
+    }
     
     const campaigns = await campaignsDB.rawQueryAll<Campaign>(
       `SELECT id, name, platform, status, budget, spent, start_date as "startDate", end_date as "endDate", 
-              target_audience as "targetAudience", created_at as "createdAt", updated_at as "updatedAt"
+              target_audience as "targetAudience", created_at as "createdAt", updated_at as "updatedAt",
+              project_id as "projectId"
        FROM campaigns ${whereClause}
        ORDER BY created_at DESC
        LIMIT $${paramIndex} OFFSET $${paramIndex + 1}`,

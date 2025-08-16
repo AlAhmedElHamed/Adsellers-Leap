@@ -19,8 +19,10 @@ import {
   Pause,
   Play
 } from "lucide-react";
-import { formatCurrency, formatNumber } from "../utils/format";
+import { formatCurrency, formatNumber } from "../../utils/format";
 import { useState } from "react";
+import SystemHealthMonitor from "../../components/system/SystemHealthMonitor";
+import UserDirectory from "../../components/admin/UserDirectory";
 
 export default function AdminDashboard() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -177,9 +179,10 @@ export default function AdminDashboard() {
       <Tabs defaultValue="agencies" className="space-y-6">
         <TabsList>
           <TabsTrigger value="agencies">Agencies</TabsTrigger>
+          <TabsTrigger value="users">User Management</TabsTrigger>
           <TabsTrigger value="campaigns">Campaigns</TabsTrigger>
           <TabsTrigger value="support">Support</TabsTrigger>
-          <TabsTrigger value="analytics">Analytics</TabsTrigger>
+          <TabsTrigger value="system">System Health</TabsTrigger>
         </TabsList>
 
         <TabsContent value="agencies" className="space-y-6">
@@ -245,6 +248,10 @@ export default function AdminDashboard() {
               )}
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="users">
+          <UserDirectory />
         </TabsContent>
 
         <TabsContent value="campaigns" className="space-y-6">
@@ -393,57 +400,8 @@ export default function AdminDashboard() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="analytics" className="space-y-6">
-          <div className="grid gap-6 md:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle>Platform Performance</CardTitle>
-                <CardDescription>
-                  Overall platform metrics and trends
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Total Revenue:</span>
-                  <span className="font-bold">{formatCurrency(540000)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Growth Rate:</span>
-                  <span className="font-bold text-green-600">+15%</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Active Agencies:</span>
-                  <span className="font-bold">85</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Churn Rate:</span>
-                  <span className="font-bold text-red-600">2.1%</span>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Top Performing Agencies</CardTitle>
-                <CardDescription>
-                  Agencies with highest spend and performance
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {agencies?.slice(0, 3).map((agency, index) => (
-                    <div key={agency.id} className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold">#{index + 1}</span>
-                        <span className="text-sm">{agency.name}</span>
-                      </div>
-                      <span className="text-sm font-medium">{formatCurrency(agency.spend)}</span>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+        <TabsContent value="system">
+          <SystemHealthMonitor />
         </TabsContent>
       </Tabs>
     </div>

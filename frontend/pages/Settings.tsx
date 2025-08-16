@@ -6,13 +6,15 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/components/ui/use-toast";
-import { Settings, User, Shield, Save, Upload, Eye, EyeOff } from "lucide-react";
+import { Settings, User, Shield, Save, Upload, Eye, EyeOff, CreditCard, Plug } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { useI18n } from "../hooks/useI18n";
 import NotificationSettings from "../components/NotificationSettings";
 import UserRoleIndicator from "../components/UserRoleIndicator";
 import { cn } from "@/lib/utils";
+import Billing from "./settings/Billing";
+import Integrations from "./settings/Integrations";
 
 export default function Settings() {
   const { user, updateProfile, changePassword, enableTwoFactor, verifyTwoFactor, disableTwoFactor } = useAuth();
@@ -160,6 +162,8 @@ export default function Settings() {
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="security">Security</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
+          <TabsTrigger value="billing">Billing</TabsTrigger>
+          <TabsTrigger value="integrations">Integrations</TabsTrigger>
           <TabsTrigger value="language">Language & Appearance</TabsTrigger>
         </TabsList>
 
@@ -329,6 +333,16 @@ export default function Settings() {
         {/* Notifications Tab */}
         <TabsContent value="notifications">
           <NotificationSettings />
+        </TabsContent>
+
+        {/* Billing Tab */}
+        <TabsContent value="billing">
+          <Billing />
+        </TabsContent>
+
+        {/* Integrations Tab */}
+        <TabsContent value="integrations">
+          <Integrations />
         </TabsContent>
 
         {/* Language & Appearance Tab */}

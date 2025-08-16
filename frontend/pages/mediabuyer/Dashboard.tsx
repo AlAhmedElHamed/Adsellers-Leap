@@ -19,9 +19,9 @@ import {
   BarChart3,
   Zap
 } from "lucide-react";
-import { formatCurrency, formatNumber } from "../utils/format";
-import CreateCampaignDialog from "./CreateCampaignDialog";
-import OptimizationRecommendations from "./OptimizationRecommendations";
+import { formatCurrency, formatNumber } from "../../utils/format";
+import CreateCampaignDialog from "../../components/CreateCampaignDialog";
+import OptimizationRecommendations from "../../components/OptimizationRecommendations";
 
 export default function MediaBuyerDashboard() {
   const [showCreateDialog, setShowCreateDialog] = useState(false);
@@ -235,7 +235,7 @@ export default function MediaBuyerDashboard() {
                     <div key={campaign.id} className="flex items-center justify-between p-4 border rounded-lg">
                       <div className="flex items-center gap-4">
                         <div>
-                          <Link to={`/campaigns/${campaign.id}`}>
+                          <Link to={`/mediabuyer/campaigns/${campaign.id}`}>
                             <h4 className="font-medium hover:text-blue-600 cursor-pointer">
                               {campaign.name}
                             </h4>
@@ -339,7 +339,7 @@ export default function MediaBuyerDashboard() {
                     Latest leads generated from your campaigns
                   </CardDescription>
                 </div>
-                <Link to="/leads">
+                <Link to="/mediabuyer/leads">
                   <Button variant="outline">View All Leads</Button>
                 </Link>
               </div>
@@ -444,7 +444,7 @@ export default function MediaBuyerDashboard() {
                   <MessageSquare className="mr-2 h-4 w-4" />
                   Contact Support
                 </Button>
-                <Link to="/campaigns" className="block">
+                <Link to="/mediabuyer/campaigns" className="block">
                   <Button variant="outline" className="w-full justify-start">
                     <Target className="mr-2 h-4 w-4" />
                     Manage All Campaigns

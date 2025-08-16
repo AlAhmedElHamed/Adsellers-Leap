@@ -10,6 +10,7 @@ export interface UpdateCampaignRequest {
   budget?: number;
   endDate?: Date;
   targetAudience?: any;
+  projectId?: number;
 }
 
 // Updates an existing campaign.
@@ -49,6 +50,12 @@ export const update = api<UpdateCampaignRequest, Campaign>(
       params.push(JSON.stringify(req.targetAudience));
       paramIndex++;
     }
+
+    if (req.projectId !== undefined) {
+      updates.push(`project_id = $${paramIndex}`);
+      params.push(req.projectId);
+      paramIndex++;
+    }
     
     if (updates.length === 0) {
       throw APIError.invalidArgument("no fields to update");
@@ -61,7 +68,8 @@ export const update = api<UpdateCampaignRequest, Campaign>(
        SET ${updates.join(", ")}
        WHERE id = $${paramIndex}
        RETURNING id, name, platform, status, budget, spent, start_date as "startDate", end_date as "endDate", 
-                 target_audience as "targetAudience", created_at as "createdAt", updated_at as "updatedAt"`,
+                 target_audience as "targetAudience", created_at as "createdAt", updated_at as "updatedAt",
+                 project_id as "projectId"`,
       ...params, req.id
     );
     

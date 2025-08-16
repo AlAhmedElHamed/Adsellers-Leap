@@ -7,11 +7,11 @@ import { Badge } from "@/components/ui/badge";
 import { Users, Building, Activity, UserCheck } from "lucide-react";
 import TeamManagement from "../components/TeamManagement";
 import UserRoleIndicator from "../components/UserRoleIndicator";
+import { useAuth } from "../hooks/useAuth";
 
 export default function Team() {
-  // For demo purposes, using a mock current user ID
-  // In a real app, this would come from authentication context
-  const currentUserId = "demo-user-id";
+  const { user } = useAuth();
+  const currentUserId = user?.id || "";
 
   const { data: activityData, isLoading: activityLoading } = useQuery({
     queryKey: ["team-activity"],

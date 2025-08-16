@@ -13,10 +13,12 @@ import {
   Plus,
   Settings,
   CreditCard,
-  BarChart3
+  BarChart3,
+  Briefcase
 } from "lucide-react";
-import { formatCurrency, formatNumber } from "../utils/format";
-import TeamManagement from "./TeamManagement";
+import { formatCurrency, formatNumber } from "../../utils/format";
+import TeamManagement from "../../components/TeamManagement";
+import ProjectList from "../../components/projects/ProjectList";
 
 interface AgencyDashboardProps {
   currentUserId: string;
@@ -228,6 +230,7 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
       <Tabs defaultValue="overview" className="space-y-6">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="projects">Projects</TabsTrigger>
           <TabsTrigger value="team">Team Management</TabsTrigger>
           <TabsTrigger value="clients">Clients</TabsTrigger>
           <TabsTrigger value="billing">Billing & Plan</TabsTrigger>
@@ -346,6 +349,10 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
               )}
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="projects">
+          <ProjectList teamId="demo-team-id" />
         </TabsContent>
 
         <TabsContent value="team" className="space-y-6">

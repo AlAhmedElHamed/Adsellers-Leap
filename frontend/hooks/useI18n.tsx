@@ -22,12 +22,16 @@ const translations = {
     "nav.settings": "Settings",
     "nav.logout": "Log out",
     "nav.profile": "Profile",
+    "nav.billing": "Billing",
+    "nav.integrations": "Integrations",
+    "nav.projects": "Projects",
+    "nav.userManagement": "User Management",
+    "nav.systemHealth": "System Health",
     
     // Dashboard
     "dashboard.title": "Dashboard",
     "dashboard.welcome": "Welcome back",
     "dashboard.overview": "Overview",
-    "dashboard.campaigns": "Campaigns",
     "dashboard.performance": "Performance",
     
     // Campaigns
@@ -51,6 +55,7 @@ const translations = {
     "notifications.budgetExceeded": "Budget Exceeded",
     "notifications.campaignCompleted": "Campaign Completed",
     "notifications.settings": "Notification Settings",
+    "notifications.markAsRead": "Mark as read",
     
     // Authentication
     "auth.login": "Sign in",
@@ -136,12 +141,16 @@ const translations = {
     "nav.settings": "الإعدادات",
     "nav.logout": "تسجيل الخروج",
     "nav.profile": "الملف الشخصي",
+    "nav.billing": "الفواتير",
+    "nav.integrations": "التكاملات",
+    "nav.projects": "المشاريع",
+    "nav.userManagement": "إدارة المستخدمين",
+    "nav.systemHealth": "صحة النظام",
     
     // Dashboard
     "dashboard.title": "لوحة التحكم",
     "dashboard.welcome": "مرحباً بعودتك",
     "dashboard.overview": "نظرة عامة",
-    "dashboard.campaigns": "الحملات",
     "dashboard.performance": "الأداء",
     
     // Campaigns
@@ -165,6 +174,7 @@ const translations = {
     "notifications.budgetExceeded": "تجاوز الميزانية",
     "notifications.campaignCompleted": "اكتملت الحملة",
     "notifications.settings": "إعدادات الإشعارات",
+    "notifications.markAsRead": "تحديد كمقروء",
     
     // Authentication
     "auth.login": "تسجيل الدخول",

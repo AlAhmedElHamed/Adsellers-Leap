@@ -14,7 +14,11 @@ import {
   Database,
   MessageSquare,
   LogOut,
-  User
+  User,
+  Briefcase,
+  HeartPulse,
+  CreditCard,
+  Plug
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,7 +38,6 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import NotificationBell from "./NotificationBell";
 import LanguageSwitcher from "./LanguageSwitcher";
-import NavigationGuard from "./NavigationGuard";
 import UserRoleIndicator from "./UserRoleIndicator";
 import { useAuth } from "../hooks/useAuth";
 import { useI18n } from "../hooks/useI18n";
@@ -52,23 +55,53 @@ interface NavigationItem {
   roles: UserRole[];
 }
 
-const navigation: NavigationItem[] = [
-  { name: "Dashboard", nameKey: "nav.dashboard", href: "/", icon: BarChart3, roles: ["superadmin", "admin", "agency", "media_buyer", "support"] },
-  { name: "Campaigns", nameKey: "nav.campaigns", href: "/campaigns", icon: Target, roles: ["admin", "agency", "media_buyer"] },
-  { name: "Leads", nameKey: "nav.leads", href: "/leads", icon: Users, roles: ["agency", "media_buyer", "support"] },
-  { name: "Analytics", nameKey: "nav.analytics", href: "/analytics", icon: TrendingUp, roles: ["admin", "agency", "media_buyer"] },
-  { name: "Team", nameKey: "nav.team", href: "/team", icon: UserCheck, roles: ["agency"] },
-  { name: "Platform", nameKey: "nav.platform", href: "/platform", icon: Database, roles: ["superadmin"] },
-  { name: "Support", nameKey: "nav.support", href: "/support", icon: MessageSquare, roles: ["admin", "support"] },
-  { name: "Settings", nameKey: "nav.settings", href: "/settings", icon: Settings, roles: ["superadmin", "admin", "agency", "media_buyer", "support"] },
-];
+const getNavigation = (role: UserRole): NavigationItem[] => {
+  const baseHref = `/${role}`;
+  
+  const allNavItems: NavigationItem[] = [
+    // Super Admin
+    { name: "Dashboard", nameKey: "nav.dashboard", href: "/superadmin", icon: BarChart3, roles: ["superadmin"] },
+    { name: "User Management", nameKey: "nav.userManagement", href: "/superadmin/users", icon: Users, roles: ["superadmin"] },
+    { name: "System Health", nameKey: "nav.systemHealth", href: "/superadmin/health", icon: HeartPulse, roles: ["superadmin"] },
+    
+    // Admin
+    { name: "Dashboard", nameKey: "nav.dashboard", href: "/admin", icon: BarChart3, roles: ["admin"] },
+    
+    // Agency
+    { name: "Dashboard", nameKey: "nav.dashboard", href: "/agency", icon: BarChart3, roles: ["agency"] },
+    { name: "Campaigns", nameKey: "nav.campaigns", href: "/agency/campaigns", icon: Target, roles: ["agency"] },
+    { name: "Projects", nameKey: "nav.projects", href: "/agency/projects", icon: Briefcase, roles: ["agency"] },
+    { name: "Leads", nameKey: "nav.leads", href: "/agency/leads", icon: Users, roles: ["agency"] },
+    { name: "Analytics", nameKey: "nav.analytics", href: "/agency/analytics", icon: TrendingUp, roles: ["agency"] },
+    { name: "Team", nameKey: "nav.team", href: "/agency/team", icon: UserCheck, roles: ["agency"] },
+    
+    // Media Buyer
+    { name: "Dashboard", nameKey: "nav.dashboard", href: "/mediabuyer", icon: BarChart3, roles: ["media_buyer"] },
+    { name: "Campaigns", nameKey: "nav.campaigns", href: "/mediabuyer/campaigns", icon: Target, roles: ["media_buyer"] },
+    { name: "Leads", nameKey: "nav.leads", href: "/mediabuyer/leads", icon: Users, roles: ["media_buyer"] },
+    { name: "Analytics", nameKey: "nav.analytics", href: "/mediabuyer/analytics", icon: TrendingUp, roles: ["media_buyer"] },
+    
+    // Support
+    { name: "Dashboard", nameKey: "nav.dashboard", href: "/support", icon: BarChart3, roles: ["support"] },
+    
+    // Shared
+    { name: "Settings", nameKey: "nav.settings", href: "/settings", icon: Settings, roles: ["superadmin", "admin", "agency", "media_buyer", "support"] },
+  ];
+
+  return allNavItems.filter(item => item.roles.includes(role));
+};
 
 export default function Layout({ children }: LayoutProps) {
   const location = useLocation();
-  const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, logout } = useAuth();
   const { t, isRTL } = useI18n();
+
+  if (!user) {
+    return null; // Or a loading spinner, or redirect
+  }
+
+  const navigation = getNavigation(user.role);
 
   const handleLogout = () => {
     logout();
@@ -76,35 +109,28 @@ export default function Layout({ children }: LayoutProps) {
 
   const NavItems = () => (
     <>
-      {navigation.map((item) => (
-        <NavigationGuard key={item.name} allowedRoles={item.roles} fallback={null}>
-          {(() => {
-            const isActive = location.pathname === item.href;
-            return (
-              <Link
-                to={item.href}
-                className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                  isActive
-                    ? "bg-blue-100 text-blue-900"
-                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900",
-                  isRTL && "flex-row-reverse"
-                )}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <item.icon className="h-4 w-4" />
-                {t(item.nameKey)}
-              </Link>
-            );
-          })()}
-        </NavigationGuard>
-      ))}
+      {navigation.map((item) => {
+        const isActive = location.pathname === item.href || (item.href !== `/${user.role}` && location.pathname.startsWith(item.href));
+        return (
+          <Link
+            key={item.name}
+            to={item.href}
+            className={cn(
+              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              isActive
+                ? "bg-blue-100 text-blue-900"
+                : "text-gray-600 hover:bg-gray-100 hover:text-gray-900",
+              isRTL && "flex-row-reverse"
+            )}
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            <item.icon className="h-4 w-4" />
+            {t(item.nameKey)}
+          </Link>
+        );
+      })}
     </>
   );
-
-  if (!user) {
-    return <>{children}</>;
-  }
 
   return (
     <div className={cn("min-h-screen bg-gray-50", isRTL && "rtl")}>
@@ -250,15 +276,21 @@ export default function Layout({ children }: LayoutProps) {
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
-                    <Link to="/profile" className="cursor-pointer">
+                    <Link to="/settings" className="cursor-pointer">
                       <User className={cn("h-4 w-4", isRTL ? "ml-2" : "mr-2")} />
                       <span>{t("nav.profile")}</span>
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link to="/settings" className="cursor-pointer">
-                      <Settings className={cn("h-4 w-4", isRTL ? "ml-2" : "mr-2")} />
-                      <span>{t("nav.settings")}</span>
+                    <Link to="/settings/billing" className="cursor-pointer">
+                      <CreditCard className={cn("h-4 w-4", isRTL ? "ml-2" : "mr-2")} />
+                      <span>{t("nav.billing")}</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/settings/integrations" className="cursor-pointer">
+                      <Plug className={cn("h-4 w-4", isRTL ? "ml-2" : "mr-2")} />
+                      <span>{t("nav.integrations")}</span>
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
