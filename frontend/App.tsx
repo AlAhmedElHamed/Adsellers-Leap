@@ -82,9 +82,6 @@ function AppRoutes() {
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/verify-email" element={<EmailVerification />} />
       <Route path="/unauthorized" element={<Unauthorized />} />
-
-      {/* Redirect root to role-specific dashboard */}
-      <Route path="/" element={<Navigate to={getHomeRoute()} replace />} />
       
       {/* Redirect away from onboarding if already completed */}
       <Route path="/onboarding" element={<Navigate to={getHomeRoute()} replace />} />
@@ -172,6 +169,9 @@ function AppRoutes() {
           </Layout>
         </ProtectedRoute>
       } />
+
+      {/* Catch-all to redirect to the correct home page */}
+      <Route path="*" element={<Navigate to={getHomeRoute()} replace />} />
     </Routes>
   );
 }
