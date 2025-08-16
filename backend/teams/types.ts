@@ -11,6 +11,7 @@ export interface User {
   teamId?: string;
   clientIds: string[];
   permissions: UserPermissions;
+  onboardingCompleted: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

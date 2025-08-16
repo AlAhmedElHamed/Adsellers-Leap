@@ -1,6 +1,7 @@
 import { useState, useEffect, createContext, useContext, ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import type { UserRole } from "~backend/teams/types";
+import backend from "~backend/client";
 
 interface User {
   id: string;
@@ -10,6 +11,7 @@ interface User {
   avatar?: string;
   emailVerified: boolean;
   twoFactorEnabled: boolean;
+  onboardingCompleted: boolean;
 }
 
 interface AuthContextType {
@@ -28,6 +30,7 @@ interface AuthContextType {
   enableTwoFactor: () => Promise<{ qrCode: string; secret: string }>;
   verifyTwoFactor: (code: string) => Promise<void>;
   disableTwoFactor: (password: string) => Promise<void>;
+  completeOnboarding: () => Promise<void>;
 }
 
 interface RegisterData {
@@ -70,6 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         role: "media_buyer",
         emailVerified: true,
         twoFactorEnabled: false,
+        onboardingCompleted: false,
       };
       
       setUser(mockUser);
@@ -101,16 +105,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         role,
         emailVerified: true,
         twoFactorEnabled: false,
+        onboardingCompleted: false, // Always start with onboarding incomplete for demo
       };
 
       setUser(mockUser);
       localStorage.setItem("authToken", "mock-jwt-token");
       localStorage.setItem("user", JSON.stringify(mockUser));
       
-      // Role-based redirect
-      const redirectPath = `/${role}`;
-      
-      navigate(redirectPath);
+      // Redirect is handled by App.tsx based on onboarding status
     } catch (error) {
       throw new Error("Invalid credentials");
     } finally {
@@ -231,6 +233,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(prev => prev ? { ...prev, twoFactorEnabled: false } : null);
   };
 
+  const completeOnboarding = async () => {
+    if (!user) return;
+    // In a real app, this would be an API call
+    // await backend.teams.completeOnboarding({ userId: user.id });
+    const updatedUser = { ...user, onboardingCompleted: true };
+    setUser(updatedUser);
+    localStorage.setItem("user", JSON.stringify(updatedUser));
+  };
+
   const value: AuthContextType = {
     user,
     isAuthenticated: !!user,
@@ -247,6 +258,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     enableTwoFactor,
     verifyTwoFactor,
     disableTwoFactor,
+    completeOnboarding,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

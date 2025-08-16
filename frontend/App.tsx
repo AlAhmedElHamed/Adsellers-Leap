@@ -11,6 +11,7 @@ import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
 import EmailVerification from "./pages/EmailVerification";
 import Unauthorized from "./pages/Unauthorized";
+import Onboarding from "./pages/Onboarding";
 
 // Role-specific dashboards
 import SuperAdminDashboard from "./pages/superadmin/Dashboard";
@@ -33,11 +34,30 @@ import Billing from "./pages/settings/Billing";
 import Integrations from "./pages/settings/Integrations";
 import CreativeStudio from "./pages/mediabuyer/CreativeStudio";
 import OptimizationCenter from "./pages/mediabuyer/OptimizationCenter";
+import { Loader2 } from "lucide-react";
 
 const queryClient = new QueryClient();
 
 function AppRoutes() {
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+
+  // Force onboarding if authenticated but not completed
+  if (isAuthenticated && user && !user.onboardingCompleted) {
+    return (
+      <Routes>
+        <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="*" element={<Navigate to="/onboarding" replace />} />
+      </Routes>
+    );
+  }
 
   const getHomeRoute = () => {
     if (!isAuthenticated || !user) return "/login";
@@ -62,6 +82,9 @@ function AppRoutes() {
 
       {/* Redirect root to role-specific dashboard */}
       <Route path="/" element={<Navigate to={getHomeRoute()} replace />} />
+      
+      {/* Redirect away from onboarding if already completed */}
+      <Route path="/onboarding" element={<Navigate to={getHomeRoute()} replace />} />
 
       {/* Super Admin Routes */}
       <Route path="/superadmin/*" element={

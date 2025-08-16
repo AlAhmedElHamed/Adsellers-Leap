@@ -917,6 +917,7 @@ import {
     updateTeamMember as api_teams_teams_updateTeamMember
 } from "~backend/teams/teams";
 import {
+    completeOnboarding as api_teams_users_completeOnboarding,
     createUser as api_teams_users_createUser,
     getUser as api_teams_users_getUser,
     listUsers as api_teams_users_listUsers,
@@ -931,6 +932,7 @@ export namespace teams {
         constructor(baseClient: BaseClient) {
             this.baseClient = baseClient
             this.addTeamMember = this.addTeamMember.bind(this)
+            this.completeOnboarding = this.completeOnboarding.bind(this)
             this.createActivityLog = this.createActivityLog.bind(this)
             this.createClient = this.createClient.bind(this)
             this.createInvitation = this.createInvitation.bind(this)
@@ -975,6 +977,13 @@ export namespace teams {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/teams/${encodeURIComponent(params.teamId)}/members`, {method: "POST", body: JSON.stringify(body)})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_teams_teams_addTeamMember>
+        }
+
+        /**
+         * Marks a user's onboarding as complete.
+         */
+        public async completeOnboarding(params: { userId: string }): Promise<void> {
+            await this.baseClient.callTypedAPI(`/teams/users/${encodeURIComponent(params.userId)}/complete-onboarding`, {method: "POST", body: undefined})
         }
 
         /**
@@ -1316,12 +1325,13 @@ export namespace teams {
         public async updateUser(params: RequestType<typeof api_teams_users_updateUser>): Promise<ResponseType<typeof api_teams_users_updateUser>> {
             // Construct the body with only the fields which we want encoded within the body (excluding query string or header fields)
             const body: Record<string, any> = {
-                clientIds:   params.clientIds,
-                name:        params.name,
-                permissions: params.permissions,
-                role:        params.role,
-                status:      params.status,
-                teamId:      params.teamId,
+                clientIds:           params.clientIds,
+                name:                params.name,
+                onboardingCompleted: params.onboardingCompleted,
+                permissions:         params.permissions,
+                role:                params.role,
+                status:              params.status,
+                teamId:              params.teamId,
             }
 
             // Now make the actual call to the API

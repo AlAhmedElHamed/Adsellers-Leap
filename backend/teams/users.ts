@@ -33,6 +33,7 @@ export interface UpdateUserRequest {
   teamId?: string;
   clientIds?: string[];
   permissions?: UserPermissions;
+  onboardingCompleted?: boolean;
 }
 
 export interface GetUserRequest {
@@ -51,7 +52,8 @@ export const createUser = api<CreateUserRequest, User>(
       VALUES (${req.email}, ${req.name}, ${req.role}, ${req.teamId || null}, 
               ${JSON.stringify(req.clientIds || [])}, ${JSON.stringify(permissions)})
       RETURNING id, email, name, role, status, team_id as "teamId", 
-                client_ids as "clientIds", permissions, created_at as "createdAt", updated_at as "updatedAt"
+                client_ids as "clientIds", permissions, onboarding_completed as "onboardingCompleted",
+                created_at as "createdAt", updated_at as "updatedAt"
     `;
     
     if (!user) {
@@ -93,7 +95,8 @@ export const listUsers = api<ListUsersRequest, ListUsersResponse>(
     
     const users = await teamsDB.rawQueryAll<User>(
       `SELECT id, email, name, role, status, team_id as "teamId", 
-              client_ids as "clientIds", permissions, created_at as "createdAt", updated_at as "updatedAt"
+              client_ids as "clientIds", permissions, onboarding_completed as "onboardingCompleted",
+              created_at as "createdAt", updated_at as "updatedAt"
        FROM users ${whereClause}
        ORDER BY created_at DESC
        LIMIT $${paramIndex} OFFSET $${paramIndex + 1}`,
@@ -118,7 +121,8 @@ export const getUser = api<GetUserRequest, User>(
   async (req) => {
     const user = await teamsDB.queryRow<User>`
       SELECT id, email, name, role, status, team_id as "teamId", 
-             client_ids as "clientIds", permissions, created_at as "createdAt", updated_at as "updatedAt"
+             client_ids as "clientIds", permissions, onboarding_completed as "onboardingCompleted",
+             created_at as "createdAt", updated_at as "updatedAt"
       FROM users
       WHERE id = ${req.id}
     `;
@@ -181,6 +185,12 @@ export const updateUser = api<UpdateUserRequest, User>(
       params.push(JSON.stringify(req.permissions));
       paramIndex++;
     }
+
+    if (req.onboardingCompleted !== undefined) {
+      updates.push(`onboarding_completed = $${paramIndex}`);
+      params.push(req.onboardingCompleted);
+      paramIndex++;
+    }
     
     if (updates.length === 0) {
       throw APIError.invalidArgument("no fields to update");
@@ -193,7 +203,8 @@ export const updateUser = api<UpdateUserRequest, User>(
        SET ${updates.join(", ")}
        WHERE id = $${paramIndex}
        RETURNING id, email, name, role, status, team_id as "teamId", 
-                 client_ids as "clientIds", permissions, created_at as "createdAt", updated_at as "updatedAt"`,
+                 client_ids as "clientIds", permissions, onboarding_completed as "onboardingCompleted",
+                 created_at as "createdAt", updated_at as "updatedAt"`,
       ...params, req.id
     );
     
@@ -202,6 +213,20 @@ export const updateUser = api<UpdateUserRequest, User>(
     }
     
     return user;
+  }
+);
+
+export interface CompleteOnboardingRequest {
+  userId: string;
+}
+
+// Marks a user's onboarding as complete.
+export const completeOnboarding = api<CompleteOnboardingRequest, void>(
+  { expose: true, method: "POST", path: "/teams/users/:userId/complete-onboarding" },
+  async (req) => {
+    await teamsDB.exec`
+      UPDATE users SET onboarding_completed = true WHERE id = ${req.userId}
+    `;
   }
 );
 
