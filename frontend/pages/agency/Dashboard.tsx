@@ -11,68 +11,46 @@ import {
   DollarSign,
   TrendingUp,
   Plus,
-  Settings,
-  CreditCard,
-  BarChart3,
-  Briefcase
+  Settings
 } from "lucide-react";
 import { formatCurrency, formatNumber } from "../../utils/format";
 import TeamManagement from "../../components/TeamManagement";
 import ProjectList from "../../components/projects/ProjectList";
+import { useAuth } from "../../hooks/useAuth";
 
 interface AgencyDashboardProps {
   currentUserId: string;
 }
 
 export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps) {
-  const { data: agencyStats, isLoading: statsLoading } = useQuery({
-    queryKey: ["agency-stats"],
-    queryFn: () => ({
-      totalTeamMembers: 12,
-      totalClients: 8,
-      activeCampaigns: 23,
-      totalSpend: 45000,
-      monthlySpend: 12000,
-      planType: "professional",
-      planLimits: {
-        maxTeamMembers: 25,
-        maxClients: 15,
-        maxCampaigns: 50,
-        aiCreditsUsed: 150,
-        aiCreditsLimit: 500
-      }
-    }),
-  });
+  const { user } = useAuth();
+  const teamId = user?.teamId;
 
   const { data: dashboardData, isLoading: dashboardLoading } = useQuery({
-    queryKey: ["agency-dashboard"],
-    queryFn: () => backend.analytics.getDashboard(),
+    queryKey: ["agency-dashboard", teamId],
+    queryFn: () => backend.analytics.getDashboard({ teamId: teamId! }),
+    enabled: !!teamId,
   });
 
-  const { data: recentCampaigns, isLoading: campaignsLoading } = useQuery({
-    queryKey: ["agency-recent-campaigns"],
-    queryFn: () => backend.campaigns.list({ limit: 5 }),
+  const { data: teamData, isLoading: teamLoading } = useQuery({
+    queryKey: ["team-details", teamId],
+    queryFn: () => backend.teams.getTeam({ id: teamId! }),
+    enabled: !!teamId,
   });
 
-  const { data: teamMembers, isLoading: teamLoading } = useQuery({
-    queryKey: ["agency-team-members"],
-    queryFn: () => [
-      { id: 1, name: "John Smith", role: "media_buyer", status: "active", campaigns: 8 },
-      { id: 2, name: "Sarah Johnson", role: "media_buyer", status: "active", campaigns: 6 },
-      { id: 3, name: "Mike Wilson", role: "support", status: "active", campaigns: 0 },
-    ],
+  const { data: teamMembers, isLoading: teamMembersLoading } = useQuery({
+    queryKey: ["team-members", teamId],
+    queryFn: () => backend.teams.listTeamMembers({ teamId: teamId! }),
+    enabled: !!teamId,
   });
 
   const { data: clients, isLoading: clientsLoading } = useQuery({
-    queryKey: ["agency-clients"],
-    queryFn: () => [
-      { id: 1, name: "TechCorp Inc", campaigns: 5, spend: 8000, status: "active" },
-      { id: 2, name: "Fashion Brand", campaigns: 3, spend: 5500, status: "active" },
-      { id: 3, name: "Local Restaurant", campaigns: 2, spend: 2000, status: "paused" },
-    ],
+    queryKey: ["clients", teamId],
+    queryFn: () => backend.teams.listClients({ teamId: teamId! }),
+    enabled: !!teamId,
   });
 
-  if (statsLoading || dashboardLoading) {
+  if (dashboardLoading || teamLoading) {
     return (
       <div className="space-y-6">
         <div className="h-8 w-48 bg-gray-200 rounded animate-pulse" />
@@ -93,6 +71,7 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
   }
 
   const metrics = dashboardData?.metrics;
+  const recentCampaigns = dashboardData?.recentActivity || [];
 
   return (
     <div className="space-y-6">
@@ -105,7 +84,7 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
         </div>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="capitalize">
-            {agencyStats?.planType} Plan
+            {teamData?.planType} Plan
           </Badge>
           <Button variant="outline">
             <Settings className="mr-2 h-4 w-4" />
@@ -118,15 +97,15 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         <Card className="bg-[#025964] text-white rounded-xl shadow-lg">
           <CardHeader>
-            <CardTitle className="text-lg">Monthly Spend</CardTitle>
+            <CardTitle className="text-lg">Total Spend</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-4xl font-bold">
-              {formatCurrency(agencyStats?.monthlySpend || 0)}
+              {formatCurrency(metrics?.totalSpent || 0)}
             </div>
             <p className="text-sm text-green-300 flex items-center">
               <TrendingUp className="mr-1 h-4 w-4" />
-              Total: {formatCurrency(metrics?.totalSpent || 0)}
+              Across all clients
             </p>
           </CardContent>
         </Card>
@@ -137,9 +116,9 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{agencyStats?.totalTeamMembers || 0}</div>
+            <div className="text-2xl font-bold">{teamData?.memberCount || 0}</div>
             <p className="text-xs text-muted-foreground">
-              of {agencyStats?.planLimits.maxTeamMembers} limit
+              of {teamData?.planLimits.maxTeamMembers} limit
             </p>
           </CardContent>
         </Card>
@@ -150,9 +129,9 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
             <Building className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{agencyStats?.totalClients || 0}</div>
+            <div className="text-2xl font-bold">{clients?.total || 0}</div>
             <p className="text-xs text-muted-foreground">
-              of {agencyStats?.planLimits.maxClients} limit
+              of {teamData?.planLimits.maxClients} limit
             </p>
           </CardContent>
         </Card>
@@ -165,7 +144,7 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
           <CardContent>
             <div className="text-2xl font-bold">{metrics?.activeCampaigns || 0}</div>
             <p className="text-xs text-muted-foreground">
-              of {agencyStats?.planLimits.maxCampaigns} limit
+              of {teamData?.planLimits.maxCampaigns} limit
             </p>
           </CardContent>
         </Card>
@@ -204,17 +183,16 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {recentCampaigns?.campaigns.slice(0, 5).map((campaign) => (
-                      <div key={campaign.id} className="flex items-center justify-between">
+                    {recentCampaigns.slice(0, 5).map((campaign) => (
+                      <div key={campaign.campaignId} className="flex items-center justify-between">
                         <div>
-                          <p className="font-medium text-sm">{campaign.name}</p>
+                          <p className="font-medium text-sm">{campaign.campaignName}</p>
                           <div className="flex items-center gap-2 text-xs text-muted-foreground">
                             <Badge variant="outline" className="capitalize">{campaign.platform}</Badge>
-                            <span>{formatCurrency(campaign.spent)} spent</span>
                           </div>
                         </div>
-                        <Badge className={campaign.status === "active" ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}>
-                          {campaign.status}
+                        <Badge className="bg-green-100 text-green-800">
+                          {campaign.action}
                         </Badge>
                       </div>
                     ))}
@@ -231,7 +209,7 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                {teamLoading ? (
+                {teamMembersLoading ? (
                   <div className="space-y-2">
                     {[...Array(3)].map((_, i) => (
                       <div key={i} className="h-16 bg-gray-200 rounded animate-pulse" />
@@ -239,13 +217,12 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {teamMembers?.map((member) => (
+                    {teamMembers?.members.slice(0, 5).map((member) => (
                       <div key={member.id} className="flex items-center justify-between">
                         <div>
-                          <p className="font-medium text-sm">{member.name}</p>
+                          <p className="font-medium text-sm">{member.userName}</p>
                           <div className="flex items-center gap-2 text-xs text-muted-foreground">
                             <Badge variant="outline" className="capitalize">{member.role.replace("_", " ")}</Badge>
-                            <span>{member.campaigns} campaigns</span>
                           </div>
                         </div>
                         <Badge className={member.status === "active" ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}>
@@ -275,17 +252,16 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
                 </div>
               ) : (
                 <div className="grid gap-4 md:grid-cols-3">
-                  {clients?.map((client) => (
+                  {clients?.clients.slice(0, 3).map((client) => (
                     <div key={client.id} className="p-4 border rounded-lg">
                       <div className="flex items-center justify-between mb-2">
                         <h4 className="font-medium">{client.name}</h4>
-                        <Badge className={client.status === "active" ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"}>
-                          {client.status}
+                        <Badge className={client.isActive ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"}>
+                          {client.isActive ? "Active" : "Inactive"}
                         </Badge>
                       </div>
                       <div className="space-y-1 text-sm text-muted-foreground">
-                        <p>{client.campaigns} campaigns</p>
-                        <p>{formatCurrency(client.spend)} spent</p>
+                        <p>{client.assignedUserIds.length} users assigned</p>
                       </div>
                     </div>
                   ))}
@@ -296,7 +272,7 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
         </TabsContent>
 
         <TabsContent value="projects">
-          <ProjectList teamId="demo-team-id" />
+          <ProjectList teamId={teamId!} />
         </TabsContent>
 
         <TabsContent value="team" className="space-y-6">
@@ -321,22 +297,18 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
             </CardHeader>
             <CardContent>
               <div className="grid gap-4 md:grid-cols-2">
-                {clients?.map((client) => (
+                {clients?.clients.map((client) => (
                   <div key={client.id} className="p-4 border rounded-lg space-y-3">
                     <div className="flex items-center justify-between">
                       <h4 className="font-medium">{client.name}</h4>
-                      <Badge className={client.status === "active" ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"}>
-                        {client.status}
+                      <Badge className={client.isActive ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"}>
+                        {client.isActive ? "Active" : "Inactive"}
                       </Badge>
                     </div>
                     <div className="grid grid-cols-2 gap-4 text-sm">
                       <div>
-                        <p className="text-muted-foreground">Campaigns</p>
-                        <p className="font-medium">{client.campaigns}</p>
-                      </div>
-                      <div>
-                        <p className="text-muted-foreground">Total Spend</p>
-                        <p className="font-medium">{formatCurrency(client.spend)}</p>
+                        <p className="text-muted-foreground">Users</p>
+                        <p className="font-medium">{client.assignedUserIds.length}</p>
                       </div>
                     </div>
                     <div className="flex gap-2">
@@ -366,24 +338,24 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
               <CardContent className="space-y-4">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Plan Type:</span>
-                  <span className="font-bold capitalize">{agencyStats?.planType}</span>
+                  <span className="font-bold capitalize">{teamData?.planType}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Team Members:</span>
                   <span className="font-medium">
-                    {agencyStats?.totalTeamMembers} / {agencyStats?.planLimits.maxTeamMembers}
+                    {teamData?.memberCount} / {teamData?.planLimits.maxTeamMembers}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Clients:</span>
                   <span className="font-medium">
-                    {agencyStats?.totalClients} / {agencyStats?.planLimits.maxClients}
+                    {clients?.total} / {teamData?.planLimits.maxClients}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">AI Credits:</span>
                   <span className="font-medium">
-                    {agencyStats?.planLimits.aiCreditsUsed} / {agencyStats?.planLimits.aiCreditsLimit}
+                    {teamData?.planLimits.aiCreditsPerMonth}
                   </span>
                 </div>
                 <Button className="w-full bg-[#025964] text-white hover:bg-[#025964]/90">

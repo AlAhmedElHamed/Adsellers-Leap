@@ -6,10 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Briefcase } from "lucide-react";
 import ProjectList from "../../components/projects/ProjectList";
+import { useAuth } from "../../hooks/useAuth";
 
 export default function Projects() {
-  // Assuming a single team for now. In a real app, this would come from user context.
-  const teamId = "demo-team-id";
+  const { user } = useAuth();
+  const teamId = user?.teamId;
 
   return (
     <div className="space-y-6">
@@ -19,7 +20,17 @@ export default function Projects() {
           Organize your campaigns and resources by client projects.
         </p>
       </div>
-      <ProjectList teamId={teamId} />
+      {teamId ? (
+        <ProjectList teamId={teamId} />
+      ) : (
+        <Card>
+          <CardContent className="pt-6">
+            <p className="text-muted-foreground text-center">
+              You need to be part of a team to view projects.
+            </p>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }

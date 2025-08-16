@@ -10,14 +10,12 @@ import {
   Building, 
   Target, 
   MessageSquare, 
-  AlertTriangle,
-  CheckCircle,
-  Clock,
   Search,
   Filter,
   Edit,
   Pause,
-  Play
+  Play,
+  DollarSign
 } from "lucide-react";
 import { formatCurrency, formatNumber } from "../../utils/format";
 import { useState } from "react";
@@ -26,48 +24,35 @@ import UserDirectory from "../../components/admin/UserDirectory";
 
 export default function AdminDashboard() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedAgency, setSelectedAgency] = useState<string | null>(null);
 
-  const { data: adminStats, isLoading: statsLoading } = useQuery({
-    queryKey: ["admin-stats"],
-    queryFn: () => ({
-      totalAgencies: 89,
-      totalCampaigns: 456,
-      activeCampaigns: 342,
-      totalSpend: 125000,
-      openTickets: 12,
-      resolvedTickets: 145,
-      avgResponseTime: "2.3 hours"
-    }),
+  const { data: dashboardData, isLoading: dashboardLoading } = useQuery({
+    queryKey: ["admin-dashboard-analytics"],
+    queryFn: () => backend.analytics.getDashboard(),
   });
 
-  const { data: agencies, isLoading: agenciesLoading } = useQuery({
-    queryKey: ["admin-agencies"],
-    queryFn: () => [
-      { id: 1, name: "Digital Marketing Pro", campaigns: 23, spend: 15000, status: "active", plan: "enterprise" },
-      { id: 2, name: "Growth Agency", campaigns: 18, spend: 12000, status: "active", plan: "professional" },
-      { id: 3, name: "Ad Masters", campaigns: 31, spend: 22000, status: "active", plan: "enterprise" },
-      { id: 4, name: "Creative Ads Co", campaigns: 12, spend: 8000, status: "paused", plan: "professional" },
-    ],
+  const { data: teamsData, isLoading: teamsLoading } = useQuery({
+    queryKey: ["admin-dashboard-teams"],
+    queryFn: () => backend.teams.listTeams({}),
   });
 
-  const { data: supportTickets, isLoading: ticketsLoading } = useQuery({
-    queryKey: ["admin-support-tickets"],
-    queryFn: () => [
-      { id: 1, subject: "Campaign not delivering", agency: "Digital Marketing Pro", priority: "high", status: "open", created: new Date() },
-      { id: 2, subject: "Billing question", agency: "Growth Agency", priority: "medium", status: "in_progress", created: new Date() },
-      { id: 3, subject: "API integration help", agency: "Ad Masters", priority: "low", status: "open", created: new Date() },
-    ],
+  const { data: ticketsData, isLoading: ticketsLoading } = useQuery({
+    queryKey: ["admin-dashboard-tickets"],
+    queryFn: () => backend.teams.listTickets({}),
   });
 
-  const { data: recentCampaigns, isLoading: campaignsLoading } = useQuery({
-    queryKey: ["admin-recent-campaigns"],
-    queryFn: () => [
-      { id: 1, name: "Summer Sale Campaign", agency: "Digital Marketing Pro", platform: "facebook", status: "active", spend: 2500 },
-      { id: 2, name: "Brand Awareness", agency: "Growth Agency", platform: "google", status: "active", spend: 1800 },
-      { id: 3, name: "Product Launch", agency: "Ad Masters", platform: "tiktok", status: "paused", spend: 3200 },
-    ],
-  });
+  const adminStats = {
+    totalAgencies: teamsData?.total || 0,
+    totalCampaigns: dashboardData?.metrics.totalCampaigns || 0,
+    activeCampaigns: dashboardData?.metrics.activeCampaigns || 0,
+    totalSpend: dashboardData?.metrics.totalSpent || 0,
+    openTickets: ticketsData?.tickets.filter(t => t.status === 'open').length || 0,
+    resolvedTickets: ticketsData?.tickets.filter(t => t.status === 'resolved').length || 0,
+    avgResponseTime: "2.3 hours" // Mock for now
+  };
+
+  const agencies = teamsData?.teams || [];
+  const supportTickets = ticketsData?.tickets || [];
+  const recentCampaigns = dashboardData?.recentActivity || [];
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
@@ -90,7 +75,7 @@ export default function AdminDashboard() {
     }
   };
 
-  if (statsLoading) {
+  if (dashboardLoading || teamsLoading || ticketsLoading) {
     return (
       <div className="space-y-6">
         <div className="h-8 w-48 bg-gray-200 rounded animate-pulse" />
@@ -127,7 +112,7 @@ export default function AdminDashboard() {
             <Building className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatNumber(adminStats?.totalAgencies || 0)}</div>
+            <div className="text-2xl font-bold">{formatNumber(adminStats.totalAgencies)}</div>
             <p className="text-xs text-muted-foreground">
               Across all plans
             </p>
@@ -140,9 +125,9 @@ export default function AdminDashboard() {
             <Target className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatNumber(adminStats?.totalCampaigns || 0)}</div>
+            <div className="text-2xl font-bold">{formatNumber(adminStats.totalCampaigns)}</div>
             <p className="text-xs text-muted-foreground">
-              {formatNumber(adminStats?.activeCampaigns || 0)} active
+              {formatNumber(adminStats.activeCampaigns)} active
             </p>
           </CardContent>
         </Card>
@@ -150,11 +135,11 @@ export default function AdminDashboard() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Platform Spend</CardTitle>
-            <Target className="h-4 w-4 text-muted-foreground" />
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {formatCurrency(adminStats?.totalSpend || 0)}
+              {formatCurrency(adminStats.totalSpend)}
             </div>
             <p className="text-xs text-muted-foreground">
               This month
@@ -168,9 +153,9 @@ export default function AdminDashboard() {
             <MessageSquare className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{adminStats?.openTickets || 0}</div>
+            <div className="text-2xl font-bold">{adminStats.openTickets}</div>
             <p className="text-xs text-muted-foreground">
-              {adminStats?.resolvedTickets || 0} resolved this month
+              {adminStats.resolvedTickets} resolved this month
             </p>
           </CardContent>
         </Card>
@@ -213,7 +198,7 @@ export default function AdminDashboard() {
               </div>
             </CardHeader>
             <CardContent>
-              {agenciesLoading ? (
+              {teamsLoading ? (
                 <div className="space-y-2">
                   {[...Array(4)].map((_, i) => (
                     <div key={i} className="h-16 bg-gray-200 rounded animate-pulse" />
@@ -221,22 +206,18 @@ export default function AdminDashboard() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {agencies?.map((agency) => (
+                  {agencies.map((agency) => (
                     <div key={agency.id} className="flex items-center justify-between p-4 border rounded-lg">
                       <div className="flex items-center gap-4">
                         <div>
                           <h4 className="font-medium">{agency.name}</h4>
                           <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                            <span>{agency.campaigns} campaigns</span>
-                            <span>{formatCurrency(agency.spend)} spend</span>
-                            <Badge variant="outline" className="capitalize">{agency.plan}</Badge>
+                            <span>{agency.memberCount} members</span>
+                            <Badge variant="outline" className="capitalize">{agency.planType}</Badge>
                           </div>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Badge className={getStatusColor(agency.status)}>
-                          {agency.status}
-                        </Badge>
                         <Button variant="outline" size="sm">
                           <Edit className="mr-1 h-3 w-3" />
                           Manage
@@ -263,7 +244,7 @@ export default function AdminDashboard() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              {campaignsLoading ? (
+              {dashboardLoading ? (
                 <div className="space-y-2">
                   {[...Array(3)].map((_, i) => (
                     <div key={i} className="h-16 bg-gray-200 rounded animate-pulse" />
@@ -271,36 +252,18 @@ export default function AdminDashboard() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {recentCampaigns?.map((campaign) => (
-                    <div key={campaign.id} className="flex items-center justify-between p-4 border rounded-lg">
+                  {recentCampaigns.map((campaign) => (
+                    <div key={campaign.campaignId} className="flex items-center justify-between p-4 border rounded-lg">
                       <div>
-                        <h4 className="font-medium">{campaign.name}</h4>
+                        <h4 className="font-medium">{campaign.campaignName}</h4>
                         <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                          <span>{campaign.agency}</span>
                           <Badge variant="outline" className="capitalize">{campaign.platform}</Badge>
-                          <span>{formatCurrency(campaign.spend)} spent</span>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Badge className={getStatusColor(campaign.status)}>
-                          {campaign.status}
-                        </Badge>
-                        <Button variant="outline" size="sm">
-                          {campaign.status === "active" ? (
-                            <>
-                              <Pause className="mr-1 h-3 w-3" />
-                              Pause
-                            </>
-                          ) : (
-                            <>
-                              <Play className="mr-1 h-3 w-3" />
-                              Resume
-                            </>
-                          )}
-                        </Button>
                         <Button variant="outline" size="sm">
                           <Edit className="mr-1 h-3 w-3" />
-                          Edit
+                          View
                         </Button>
                       </div>
                     </div>
@@ -323,15 +286,15 @@ export default function AdminDashboard() {
               <CardContent className="space-y-4">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Open Tickets:</span>
-                  <span className="font-bold">{adminStats?.openTickets || 0}</span>
+                  <span className="font-bold">{adminStats.openTickets}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Resolved This Month:</span>
-                  <span className="font-bold">{adminStats?.resolvedTickets || 0}</span>
+                  <span className="font-bold">{adminStats.resolvedTickets}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Avg Response Time:</span>
-                  <span className="font-bold">{adminStats?.avgResponseTime || "N/A"}</span>
+                  <span className="font-bold">{adminStats.avgResponseTime}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Customer Satisfaction:</span>
@@ -356,7 +319,7 @@ export default function AdminDashboard() {
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {supportTickets?.map((ticket) => (
+                    {supportTickets.slice(0, 3).map((ticket) => (
                       <div key={ticket.id} className="p-3 border rounded-lg">
                         <div className="flex items-center justify-between mb-2">
                           <h5 className="font-medium text-sm">{ticket.subject}</h5>
@@ -369,9 +332,8 @@ export default function AdminDashboard() {
                             </Badge>
                           </div>
                         </div>
-                        <p className="text-xs text-muted-foreground">{ticket.agency}</p>
                         <p className="text-xs text-muted-foreground">
-                          {ticket.created.toLocaleString()}
+                          {ticket.createdAt.toLocaleString()}
                         </p>
                       </div>
                     ))}

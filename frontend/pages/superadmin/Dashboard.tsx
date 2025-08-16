@@ -11,43 +11,51 @@ import {
   DollarSign, 
   Activity, 
   Shield, 
-  Database,
-  Globe,
-  CreditCard,
-  BarChart3,
-  AlertTriangle,
-  CheckCircle,
-  HeartPulse
+  CheckCircle
 } from "lucide-react";
 import { formatCurrency, formatNumber } from "../../utils/format";
 import SystemHealthMonitor from "../../components/system/SystemHealthMonitor";
-import UserDirectory from "../../components/admin/UserDirectory";
 
 export default function SuperAdminDashboard() {
-  const { data: platformStats, isLoading: statsLoading } = useQuery({
-    queryKey: ["platform-stats"],
-    queryFn: () => ({
-      totalUsers: 1247,
-      totalTeams: 89,
-      totalCampaigns: 456,
-      totalSpend: 125000,
-      activeUsers: 892,
-      monthlyRevenue: 45000,
-      systemHealth: "healthy",
-      apiCalls: 125000
-    }),
+  const { data: dashboardData, isLoading: dashboardLoading } = useQuery({
+    queryKey: ["superadmin-dashboard-analytics"],
+    queryFn: () => backend.analytics.getDashboard(),
+  });
+
+  const { data: usersData, isLoading: usersLoading } = useQuery({
+    queryKey: ["superadmin-dashboard-users"],
+    queryFn: () => backend.teams.listUsers({}),
+  });
+
+  const { data: teamsData, isLoading: teamsLoading } = useQuery({
+    queryKey: ["superadmin-dashboard-teams"],
+    queryFn: () => backend.teams.listTeams({}),
+  });
+
+  const { data: systemHealth, isLoading: healthLoading } = useQuery({
+    queryKey: ["system-health"],
+    queryFn: () => backend.system.getSystemHealth(),
   });
 
   const { data: recentActivity, isLoading: activityLoading } = useQuery({
     queryKey: ["platform-activity"],
-    queryFn: () => [
-      { id: 1, action: "New team registration", user: "Agency XYZ", timestamp: new Date() },
-      { id: 2, action: "Payment processed", user: "Team Alpha", timestamp: new Date() },
-      { id: 3, action: "API limit reached", user: "Beta Corp", timestamp: new Date() },
-    ],
+    queryFn: () => backend.teams.listActivityLogs({ limit: 5 }),
   });
 
-  if (statsLoading) {
+  const isLoading = dashboardLoading || usersLoading || teamsLoading || healthLoading || activityLoading;
+
+  const platformStats = {
+    totalUsers: usersData?.total || 0,
+    totalTeams: teamsData?.total || 0,
+    totalCampaigns: dashboardData?.metrics.totalCampaigns || 0,
+    totalSpend: dashboardData?.metrics.totalSpent || 0,
+    activeUsers: usersData?.users.filter(u => u.status === 'active').length || 0,
+    monthlyRevenue: 45000, // Mock for now, needs billing service data
+    systemHealth: systemHealth?.status || "unknown",
+    apiCalls: 125000 // Mock
+  };
+
+  if (isLoading) {
     return (
       <div className="space-y-6">
         <div className="h-8 w-48 bg-gray-200 rounded animate-pulse" />
@@ -84,9 +92,9 @@ export default function SuperAdminDashboard() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatNumber(platformStats?.totalUsers || 0)}</div>
+            <div className="text-2xl font-bold">{formatNumber(platformStats.totalUsers)}</div>
             <p className="text-xs text-muted-foreground">
-              {formatNumber(platformStats?.activeUsers || 0)} active this month
+              {formatNumber(platformStats.activeUsers)} active this month
             </p>
           </CardContent>
         </Card>
@@ -97,7 +105,7 @@ export default function SuperAdminDashboard() {
             <Shield className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatNumber(platformStats?.totalTeams || 0)}</div>
+            <div className="text-2xl font-bold">{formatNumber(platformStats.totalTeams)}</div>
             <p className="text-xs text-muted-foreground">
               Across all plans
             </p>
@@ -111,7 +119,7 @@ export default function SuperAdminDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {formatCurrency(platformStats?.monthlyRevenue || 0)}
+              {formatCurrency(platformStats.monthlyRevenue)}
             </div>
             <p className="text-xs text-muted-foreground">
               +12% from last month
@@ -128,7 +136,7 @@ export default function SuperAdminDashboard() {
             <div className="flex items-center gap-2">
               <CheckCircle className="h-5 w-5 text-green-600" />
               <span className="text-lg font-bold capitalize">
-                {platformStats?.systemHealth || "Unknown"}
+                {platformStats.systemHealth.replace("_", " ")}
               </span>
             </div>
             <p className="text-xs text-muted-foreground">
@@ -166,17 +174,17 @@ export default function SuperAdminDashboard() {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {recentActivity?.map((activity) => (
+                    {recentActivity?.logs.map((activity) => (
                       <div key={activity.id} className="flex items-center justify-between p-3 border rounded-lg">
                         <div className="flex items-center gap-3">
                           <Activity className="h-4 w-4 text-muted-foreground" />
                           <div>
                             <p className="font-medium">{activity.action}</p>
-                            <p className="text-sm text-muted-foreground">{activity.user}</p>
+                            <p className="text-sm text-muted-foreground">User: {activity.userId}</p>
                           </div>
                         </div>
                         <span className="text-sm text-muted-foreground">
-                          {activity.timestamp.toLocaleTimeString()}
+                          {new Date(activity.timestamp).toLocaleTimeString()}
                         </span>
                       </div>
                     ))}
@@ -400,17 +408,17 @@ export default function SuperAdminDashboard() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {recentActivity?.map((activity) => (
+                  {recentActivity?.logs.map((activity) => (
                     <div key={activity.id} className="flex items-center justify-between p-3 border rounded-lg">
                       <div className="flex items-center gap-3">
                         <Activity className="h-4 w-4 text-muted-foreground" />
                         <div>
                           <p className="font-medium">{activity.action}</p>
-                          <p className="text-sm text-muted-foreground">{activity.user}</p>
+                          <p className="text-sm text-muted-foreground">User: {activity.userId}</p>
                         </div>
                       </div>
                       <span className="text-sm text-muted-foreground">
-                        {activity.timestamp.toLocaleTimeString()}
+                        {new Date(activity.timestamp).toLocaleTimeString()}
                       </span>
                     </div>
                   ))}

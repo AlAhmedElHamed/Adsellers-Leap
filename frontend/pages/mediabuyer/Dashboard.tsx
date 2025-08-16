@@ -22,19 +22,18 @@ import {
 import { formatCurrency, formatNumber } from "../../utils/format";
 import CreateCampaignWizard from "../../components/CreateCampaignWizard";
 import OptimizationRecommendations from "../../components/OptimizationRecommendations";
+import { useAuth } from "../../hooks/useAuth";
 
 export default function MediaBuyerDashboard() {
   const [showCreateWizard, setShowCreateWizard] = useState(false);
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const teamId = user?.teamId;
 
   const { data: dashboardData, isLoading: dashboardLoading } = useQuery({
-    queryKey: ["media-buyer-dashboard"],
-    queryFn: () => backend.analytics.getDashboard(),
-  });
-
-  const { data: campaignsData, isLoading: campaignsLoading } = useQuery({
-    queryKey: ["media-buyer-campaigns"],
-    queryFn: () => backend.campaigns.list({ limit: 10 }),
+    queryKey: ["media-buyer-dashboard", teamId],
+    queryFn: () => backend.analytics.getDashboard({ teamId: teamId! }),
+    enabled: !!teamId,
   });
 
   const { data: aiRecommendations, isLoading: aiLoading } = useQuery({
@@ -68,11 +67,10 @@ export default function MediaBuyerDashboard() {
   }
 
   const metrics = dashboardData?.metrics;
-  const campaigns = campaignsData?.campaigns || [];
+  const campaigns = dashboardData?.recentActivity || [];
   const recommendations = aiRecommendations?.recommendations || [];
   const leads = leadsData?.leads || [];
 
-  const activeCampaigns = campaigns.filter(c => c.status === "active");
   const conversionRate = metrics?.totalClicks && metrics.totalClicks > 0 
     ? (metrics.totalConversions / metrics.totalClicks) * 100 
     : 0;
@@ -120,9 +118,9 @@ export default function MediaBuyerDashboard() {
             <Target className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{activeCampaigns.length}</div>
+            <div className="text-2xl font-bold">{metrics?.activeCampaigns || 0}</div>
             <p className="text-xs text-muted-foreground">
-              of {campaigns.length} total campaigns
+              of {metrics?.totalCampaigns || 0} total campaigns
             </p>
           </CardContent>
         </Card>
@@ -167,13 +165,7 @@ export default function MediaBuyerDashboard() {
               </div>
             </CardHeader>
             <CardContent>
-              {campaignsLoading ? (
-                <div className="space-y-2">
-                  {[...Array(5)].map((_, i) => (
-                    <div key={i} className="h-16 bg-gray-200 rounded animate-pulse" />
-                  ))}
-                </div>
-              ) : campaigns.length === 0 ? (
+              {campaigns.length === 0 ? (
                 <div className="text-center py-8">
                   <Target className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                   <p className="text-muted-foreground">No campaigns created yet</p>
@@ -188,43 +180,24 @@ export default function MediaBuyerDashboard() {
               ) : (
                 <div className="space-y-4">
                   {campaigns.map((campaign) => (
-                    <div key={campaign.id} className="flex items-center justify-between p-4 border rounded-lg">
+                    <div key={campaign.campaignId} className="flex items-center justify-between p-4 border rounded-lg">
                       <div className="flex items-center gap-4">
                         <div>
-                          <Link to={`/media_buyer/campaigns/${campaign.id}`}>
+                          <Link to={`/media_buyer/campaigns/${campaign.campaignId}`}>
                             <h4 className="font-medium hover:text-[#025964] cursor-pointer">
-                              {campaign.name}
+                              {campaign.campaignName}
                             </h4>
                           </Link>
                           <div className="flex items-center gap-4 text-sm text-muted-foreground">
                             <Badge variant="outline" className="capitalize">{campaign.platform}</Badge>
-                            <span>{formatCurrency(campaign.spent)} / {formatCurrency(campaign.budget)}</span>
-                            <span>Started {new Date(campaign.startDate).toLocaleDateString()}</span>
+                            <span>Created {new Date(campaign.timestamp).toLocaleDateString()}</span>
                           </div>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Badge className={campaign.status === "active" ? "bg-green-100 text-green-800" : 
-                                        campaign.status === "paused" ? "bg-yellow-100 text-yellow-800" : 
-                                        "bg-gray-100 text-gray-800"}>
-                          {campaign.status}
-                        </Badge>
                         <Button variant="outline" size="sm">
                           <Edit className="mr-1 h-3 w-3" />
                           Edit
-                        </Button>
-                        <Button variant="outline" size="sm">
-                          {campaign.status === "active" ? (
-                            <>
-                              <Pause className="mr-1 h-3 w-3" />
-                              Pause
-                            </>
-                          ) : (
-                            <>
-                              <Play className="mr-1 h-3 w-3" />
-                              Start
-                            </>
-                          )}
                         </Button>
                       </div>
                     </div>

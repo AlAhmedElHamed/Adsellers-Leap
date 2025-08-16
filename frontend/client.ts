@@ -222,9 +222,14 @@ export namespace analytics {
         /**
          * Retrieves dashboard analytics and metrics.
          */
-        public async getDashboard(): Promise<ResponseType<typeof api_analytics_dashboard_getDashboard>> {
+        public async getDashboard(params: RequestType<typeof api_analytics_dashboard_getDashboard>): Promise<ResponseType<typeof api_analytics_dashboard_getDashboard>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                teamId: params.teamId,
+            })
+
             // Now make the actual call to the API
-            const resp = await this.baseClient.callTypedAPI(`/analytics/dashboard`, {method: "GET", body: undefined})
+            const resp = await this.baseClient.callTypedAPI(`/analytics/dashboard`, {query, method: "GET", body: undefined})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_analytics_dashboard_getDashboard>
         }
     }

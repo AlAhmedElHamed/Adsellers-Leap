@@ -12,14 +12,9 @@ import {
   Clock, 
   CheckCircle, 
   Users,
-  Activity,
   Search,
   Mail,
-  ExternalLink,
-  Database,
-  Server,
-  Zap,
-  HeartPulse
+  ExternalLink
 } from "lucide-react";
 import { formatTimeAgo } from "../../utils/format";
 import SystemHealthMonitor from "../../components/system/SystemHealthMonitor";
@@ -37,7 +32,7 @@ export default function SupportDashboard() {
     }),
   });
 
-  const { data: allTicketsData } = useQuery({
+  const { data: allTicketsData, isLoading: allTicketsLoading } = useQuery({
     queryKey: ["all-support-tickets"],
     queryFn: () => backend.teams.listTickets({}),
   });
@@ -77,7 +72,7 @@ export default function SupportDashboard() {
     }
   };
 
-  if (ticketsLoading) {
+  if (ticketsLoading || allTicketsLoading) {
     return (
       <div className="space-y-6">
         <div className="h-8 w-48 bg-gray-200 rounded animate-pulse" />
