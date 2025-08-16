@@ -27,6 +27,8 @@ const translations = {
     "nav.projects": "Projects",
     "nav.userManagement": "User Management",
     "nav.systemHealth": "System Health",
+    "nav.creativeStudio": "Creative Studio",
+    "nav.optimization": "Optimization",
     
     // Dashboard
     "dashboard.title": "Dashboard",
@@ -146,6 +148,8 @@ const translations = {
     "nav.projects": "المشاريع",
     "nav.userManagement": "إدارة المستخدمين",
     "nav.systemHealth": "صحة النظام",
+    "nav.creativeStudio": "استوديو الإبداع",
+    "nav.optimization": "التحسين",
     
     // Dashboard
     "dashboard.title": "لوحة التحكم",

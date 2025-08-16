@@ -31,6 +31,8 @@ import SystemHealth from "./pages/superadmin/SystemHealth";
 import UserManagement from "./pages/superadmin/UserManagement";
 import Billing from "./pages/settings/Billing";
 import Integrations from "./pages/settings/Integrations";
+import CreativeStudio from "./pages/mediabuyer/CreativeStudio";
+import OptimizationCenter from "./pages/mediabuyer/OptimizationCenter";
 
 const queryClient = new QueryClient();
 
@@ -113,6 +115,8 @@ function AppRoutes() {
               <Route path="/" element={<MediaBuyerDashboard />} />
               <Route path="/campaigns" element={<Campaigns />} />
               <Route path="/campaigns/:id" element={<CampaignDetails />} />
+              <Route path="/creative" element={<CreativeStudio />} />
+              <Route path="/optimization" element={<OptimizationCenter />} />
               <Route path="/leads" element={<Leads />} />
               <Route path="/analytics" element={<Analytics />} />
               <Route path="/settings/*" element={<Settings />} />

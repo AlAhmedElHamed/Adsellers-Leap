@@ -11,14 +11,11 @@ import {
   MousePointer, 
   Users,
   Target,
-  Brain,
-  Activity,
-  Settings
+  FileText,
+  Activity
 } from "lucide-react";
 import { formatCurrency, formatNumber } from "../utils/format";
-import OptimizationRecommendations from "../components/OptimizationRecommendations";
 import RealTimeDashboard from "../components/RealTimeDashboard";
-import AutomationRules from "../components/AutomationRules";
 
 export default function Analytics() {
   const { data: dashboardData, isLoading } = useQuery({
@@ -55,10 +52,6 @@ export default function Analytics() {
     ? (metrics.totalConversions / metrics.totalClicks) * 100 
     : 0;
 
-  const budgetUtilization = metrics?.totalSpent && metrics.totalSpent > 0 
-    ? (metrics.totalSpent / (metrics.totalSpent + 1000)) * 100 // Assuming some budget baseline
-    : 0;
-
   return (
     <div className="space-y-6">
       <div>
@@ -72,8 +65,7 @@ export default function Analytics() {
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="realtime">Real-Time</TabsTrigger>
-          <TabsTrigger value="ai-insights">AI Insights</TabsTrigger>
-          <TabsTrigger value="automation">Automation</TabsTrigger>
+          <TabsTrigger value="reporting">Custom Reporting</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-6">
@@ -333,99 +325,20 @@ export default function Analytics() {
           <RealTimeDashboard />
         </TabsContent>
 
-        <TabsContent value="ai-insights" className="space-y-6">
-          <div className="flex items-center gap-2 mb-6">
-            <Brain className="h-6 w-6" />
-            <h2 className="text-2xl font-bold">AI-Powered Insights</h2>
-          </div>
-          
-          <OptimizationRecommendations />
-          
+        <TabsContent value="reporting" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Brain className="h-5 w-5" />
-                How AI Analysis Works
-              </CardTitle>
+              <CardTitle>Custom Reporting</CardTitle>
               <CardDescription>
-                Understanding our AI-powered optimization system
+                Build and schedule custom performance reports.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <h4 className="font-medium">Performance Analysis</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Our AI analyzes your campaign metrics against industry benchmarks and identifies performance patterns to calculate an overall performance score.
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <h4 className="font-medium">Smart Recommendations</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Based on the analysis, AI generates specific, actionable recommendations for budget allocation, audience targeting, creative optimization, and timing adjustments.
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <h4 className="font-medium">Impact Scoring</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Each recommendation comes with an impact score and confidence level, helping you prioritize which optimizations to implement first.
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <h4 className="font-medium">Continuous Learning</h4>
-                  <p className="text-sm text-muted-foreground">
-                    The AI system continuously learns from your campaign performance and industry trends to provide increasingly accurate recommendations.
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="automation" className="space-y-6">
-          <div className="flex items-center gap-2 mb-6">
-            <Settings className="h-6 w-6" />
-            <h2 className="text-2xl font-bold">Campaign Automation</h2>
-          </div>
-          
-          <AutomationRules />
-          
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Settings className="h-5 w-5" />
-                Automation Benefits
-              </CardTitle>
-              <CardDescription>
-                How automated rules help optimize your campaigns
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="space-y-2">
-                  <h4 className="font-medium">24/7 Monitoring</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Automation rules continuously monitor your campaigns and take action even when you're not actively managing them.
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <h4 className="font-medium">Instant Response</h4>
-                  <p className="text-sm text-muted-foreground">
-                    React to performance changes immediately, preventing budget waste and maximizing opportunities.
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <h4 className="font-medium">Consistent Optimization</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Apply proven optimization strategies consistently across all campaigns without manual intervention.
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <h4 className="font-medium">Scale Management</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Manage multiple campaigns efficiently with automated rules that scale with your advertising efforts.
-                  </p>
-                </div>
+            <CardContent>
+              <div className="text-center py-12">
+                <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                <p className="text-muted-foreground">
+                  Custom Reporting feature coming soon.
+                </p>
               </div>
             </CardContent>
           </Card>

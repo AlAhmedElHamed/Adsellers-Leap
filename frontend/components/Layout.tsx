@@ -18,7 +18,9 @@ import {
   Briefcase,
   HeartPulse,
   CreditCard,
-  Plug
+  Plug,
+  Palette,
+  Lightbulb
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -76,6 +78,8 @@ const getNavigation = (role: UserRole): NavigationItem[] => {
     // Media Buyer
     { name: "Dashboard", nameKey: "nav.dashboard", href: "/media_buyer", icon: BarChart3, roles: ["media_buyer"] },
     { name: "Campaigns", nameKey: "nav.campaigns", href: "/media_buyer/campaigns", icon: Target, roles: ["media_buyer"] },
+    { name: "Creative Studio", nameKey: "nav.creativeStudio", href: "/media_buyer/creative", icon: Palette, roles: ["media_buyer"] },
+    { name: "Optimization", nameKey: "nav.optimization", href: "/media_buyer/optimization", icon: Lightbulb, roles: ["media_buyer"] },
     { name: "Leads", nameKey: "nav.leads", href: "/media_buyer/leads", icon: Users, roles: ["media_buyer"] },
     { name: "Analytics", nameKey: "nav.analytics", href: "/media_buyer/analytics", icon: TrendingUp, roles: ["media_buyer"] },
     
