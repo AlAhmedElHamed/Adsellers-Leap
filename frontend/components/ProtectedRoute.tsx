@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
-import type { UserRole } from "~backend/teams/types";
+import type { UserRole, UserPermissions } from "~backend/teams/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Shield, Loader2 } from "lucide-react";
@@ -10,6 +10,7 @@ import { useI18n } from "../hooks/useI18n";
 interface ProtectedRouteProps {
   children: ReactNode;
   requiredRoles?: UserRole[];
+  requiredPermissions?: (keyof UserPermissions)[];
   requireAuth?: boolean;
   requireEmailVerification?: boolean;
 }
@@ -17,6 +18,7 @@ interface ProtectedRouteProps {
 export default function ProtectedRoute({ 
   children, 
   requiredRoles = [], 
+  requiredPermissions = [],
   requireAuth = true,
   requireEmailVerification = false
 }: ProtectedRouteProps) {
@@ -72,6 +74,16 @@ export default function ProtectedRoute({
   if (requiredRoles.length > 0 && user) {
     const hasRequiredRole = requiredRoles.includes(user.role);
     if (!hasRequiredRole) {
+      return <Navigate to="/unauthorized" replace />;
+    }
+  }
+
+  // Check if user has required permissions
+  if (requiredPermissions.length > 0 && user) {
+    const hasAllPermissions = requiredPermissions.every(
+      (permission) => user.permissions[permission]
+    );
+    if (!hasAllPermissions) {
       return <Navigate to="/unauthorized" replace />;
     }
   }

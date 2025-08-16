@@ -1,6 +1,6 @@
 import { useState, useEffect, createContext, useContext, ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import type { UserRole } from "~backend/teams/types";
+import type { UserRole, UserPermissions } from "~backend/teams/types";
 import backend from "~backend/client";
 
 interface User {
@@ -8,6 +8,7 @@ interface User {
   name: string;
   email: string;
   role: UserRole;
+  permissions: UserPermissions;
   avatar?: string;
   emailVerified: boolean;
   twoFactorEnabled: boolean;
@@ -44,6 +45,112 @@ interface RegisterData {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+function getDefaultPermissions(role: UserRole): UserPermissions {
+  switch (role) {
+    case "superadmin":
+      return {
+        canManagePlatform: true,
+        canManageBilling: true,
+        canManageApiConfig: true,
+        canViewSystemMetrics: true,
+        canManageAllAgencies: true,
+        canViewAllCampaigns: true,
+        canModifyAllCampaigns: true,
+        canManageSupportTickets: true,
+        canAccessLiveChat: true,
+        canManageTeam: true,
+        canManageClients: true,
+        canManageTeamInvitations: true,
+        canViewTeamAnalytics: true,
+        canManageTeamBilling: true,
+        canCreateCampaigns: true,
+        canEditCampaigns: true,
+        canDeleteCampaigns: true,
+        canUseAI: true,
+        canAccessSupport: true,
+        canViewAnalytics: true,
+        canManageLeads: true,
+        canViewReports: true,
+        canManageAutomation: true,
+      };
+    case "admin":
+      return {
+        canManageAllAgencies: true,
+        canViewAllCampaigns: true,
+        canModifyAllCampaigns: true,
+        canManageSupportTickets: true,
+        canAccessLiveChat: true,
+        canManageTeam: false,
+        canManageClients: false,
+        canCreateCampaigns: true,
+        canEditCampaigns: true,
+        canDeleteCampaigns: true,
+        canViewAnalytics: true,
+        canManageLeads: true,
+        canViewReports: true,
+        canManageAutomation: false,
+        canAccessSupport: true,
+      };
+    case "agency":
+      return {
+        canManageTeam: true,
+        canManageClients: true,
+        canManageTeamInvitations: true,
+        canViewTeamAnalytics: true,
+        canManageTeamBilling: true,
+        canCreateCampaigns: true,
+        canEditCampaigns: true,
+        canDeleteCampaigns: true,
+        canUseAI: true,
+        canAccessSupport: true,
+        canViewAnalytics: true,
+        canManageLeads: true,
+        canViewReports: true,
+        canManageAutomation: true,
+      };
+    case "media_buyer":
+      return {
+        canManageTeam: false,
+        canManageClients: false,
+        canCreateCampaigns: true,
+        canEditCampaigns: true,
+        canDeleteCampaigns: false,
+        canUseAI: true,
+        canAccessSupport: true,
+        canViewAnalytics: true,
+        canManageLeads: true,
+        canViewReports: true,
+        canManageAutomation: false,
+      };
+    case "support":
+      return {
+        canManageTeam: false,
+        canManageClients: false,
+        canCreateCampaigns: false,
+        canEditCampaigns: false,
+        canDeleteCampaigns: false,
+        canAccessSupport: true,
+        canViewAnalytics: true,
+        canManageLeads: true,
+        canViewReports: true,
+        canManageAutomation: false,
+      };
+    default:
+      return {
+        canManageTeam: false,
+        canManageClients: false,
+        canCreateCampaigns: false,
+        canEditCampaigns: false,
+        canDeleteCampaigns: false,
+        canViewAnalytics: false,
+        canManageLeads: false,
+        canViewReports: false,
+        canManageAutomation: false,
+        canAccessSupport: true,
+      };
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -66,17 +173,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await new Promise(resolve => setTimeout(resolve, 1000));
       
       // Mock user data based on stored token
-      const mockUser: User = JSON.parse(localStorage.getItem("user") || "null") || {
-        id: "demo-user-id",
-        name: "John Doe",
-        email: "john@example.com",
-        role: "media_buyer",
-        emailVerified: true,
-        twoFactorEnabled: false,
-        onboardingCompleted: false,
-      };
+      const mockUser: User | null = JSON.parse(localStorage.getItem("user") || "null");
       
-      setUser(mockUser);
+      if (mockUser) {
+        // Ensure permissions are present, if not, add them
+        if (!mockUser.permissions) {
+          mockUser.permissions = getDefaultPermissions(mockUser.role);
+        }
+        setUser(mockUser);
+      }
     } catch (error) {
       localStorage.removeItem("authToken");
       localStorage.removeItem("user");
@@ -103,6 +208,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         name: email.split("@")[0],
         email,
         role,
+        permissions: getDefaultPermissions(role),
         emailVerified: true,
         twoFactorEnabled: false,
         onboardingCompleted: false, // Always start with onboarding incomplete for demo

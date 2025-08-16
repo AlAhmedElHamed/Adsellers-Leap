@@ -88,7 +88,7 @@ function AppRoutes() {
 
       {/* Super Admin Routes */}
       <Route path="/superadmin/*" element={
-        <ProtectedRoute requiredRoles={["superadmin"]}>
+        <ProtectedRoute requiredRoles={["superadmin"]} requiredPermissions={["canManagePlatform"]}>
           <Layout>
             <Routes>
               <Route path="/" element={<SuperAdminDashboard />} />
@@ -102,7 +102,7 @@ function AppRoutes() {
 
       {/* Admin Routes */}
       <Route path="/admin/*" element={
-        <ProtectedRoute requiredRoles={["admin"]}>
+        <ProtectedRoute requiredRoles={["admin"]} requiredPermissions={["canManageAllAgencies"]}>
           <Layout>
             <Routes>
               <Route path="/" element={<AdminDashboard />} />
@@ -118,12 +118,12 @@ function AppRoutes() {
           <Layout>
             <Routes>
               <Route path="/" element={<AgencyDashboard currentUserId={user?.id || ''} />} />
-              <Route path="/campaigns" element={<Campaigns />} />
-              <Route path="/campaigns/:id" element={<CampaignDetails />} />
-              <Route path="/leads" element={<Leads />} />
-              <Route path="/analytics" element={<Analytics />} />
-              <Route path="/team" element={<Team />} />
-              <Route path="/projects" element={<Projects />} />
+              <Route path="/campaigns" element={<ProtectedRoute requiredPermissions={["canCreateCampaigns"]}><Campaigns /></ProtectedRoute>} />
+              <Route path="/campaigns/:id" element={<ProtectedRoute requiredPermissions={["canViewAnalytics"]}><CampaignDetails /></ProtectedRoute>} />
+              <Route path="/leads" element={<ProtectedRoute requiredPermissions={["canManageLeads"]}><Leads /></ProtectedRoute>} />
+              <Route path="/analytics" element={<ProtectedRoute requiredPermissions={["canViewAnalytics"]}><Analytics /></ProtectedRoute>} />
+              <Route path="/team" element={<ProtectedRoute requiredPermissions={["canManageTeam"]}><Team /></ProtectedRoute>} />
+              <Route path="/projects" element={<ProtectedRoute requiredPermissions={["canManageClients"]}><Projects /></ProtectedRoute>} />
               <Route path="/settings/*" element={<Settings />} />
             </Routes>
           </Layout>
@@ -136,12 +136,12 @@ function AppRoutes() {
           <Layout>
             <Routes>
               <Route path="/" element={<MediaBuyerDashboard />} />
-              <Route path="/campaigns" element={<Campaigns />} />
-              <Route path="/campaigns/:id" element={<CampaignDetails />} />
-              <Route path="/creative" element={<CreativeStudio />} />
-              <Route path="/optimization" element={<OptimizationCenter />} />
-              <Route path="/leads" element={<Leads />} />
-              <Route path="/analytics" element={<Analytics />} />
+              <Route path="/campaigns" element={<ProtectedRoute requiredPermissions={["canCreateCampaigns"]}><Campaigns /></ProtectedRoute>} />
+              <Route path="/campaigns/:id" element={<ProtectedRoute requiredPermissions={["canViewAnalytics"]}><CampaignDetails /></ProtectedRoute>} />
+              <Route path="/creative" element={<ProtectedRoute requiredPermissions={["canUseAI"]}><CreativeStudio /></ProtectedRoute>} />
+              <Route path="/optimization" element={<ProtectedRoute requiredPermissions={["canUseAI"]}><OptimizationCenter /></ProtectedRoute>} />
+              <Route path="/leads" element={<ProtectedRoute requiredPermissions={["canManageLeads"]}><Leads /></ProtectedRoute>} />
+              <Route path="/analytics" element={<ProtectedRoute requiredPermissions={["canViewAnalytics"]}><Analytics /></ProtectedRoute>} />
               <Route path="/settings/*" element={<Settings />} />
             </Routes>
           </Layout>
@@ -150,7 +150,7 @@ function AppRoutes() {
 
       {/* Support Routes */}
       <Route path="/support/*" element={
-        <ProtectedRoute requiredRoles={["support"]}>
+        <ProtectedRoute requiredRoles={["support"]} requiredPermissions={["canAccessSupport"]}>
           <Layout>
             <Routes>
               <Route path="/" element={<SupportDashboard />} />

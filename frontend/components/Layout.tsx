@@ -43,7 +43,7 @@ import LanguageSwitcher from "./LanguageSwitcher";
 import UserRoleIndicator from "./UserRoleIndicator";
 import { useAuth } from "../hooks/useAuth";
 import { useI18n } from "../hooks/useI18n";
-import type { UserRole } from "~backend/teams/types";
+import type { UserRole, UserPermissions } from "~backend/teams/types";
 import Logo from "./Logo";
 
 interface LayoutProps {
@@ -56,42 +56,52 @@ interface NavigationItem {
   href: string;
   icon: React.ComponentType<{ className?: string }>;
   roles: UserRole[];
+  permission?: keyof UserPermissions;
 }
 
-const getNavigation = (role: UserRole): NavigationItem[] => {
+const getNavigation = (user: ReturnType<typeof useAuth>['user']): NavigationItem[] => {
+  if (!user) return [];
   const allNavItems: NavigationItem[] = [
     // Super Admin
-    { name: "Dashboard", nameKey: "nav.dashboard", href: "/superadmin", icon: BarChart3, roles: ["superadmin"] },
-    { name: "User Management", nameKey: "nav.userManagement", href: "/superadmin/users", icon: Users, roles: ["superadmin"] },
-    { name: "System Health", nameKey: "nav.systemHealth", href: "/superadmin/health", icon: HeartPulse, roles: ["superadmin"] },
+    { name: "Dashboard", nameKey: "nav.dashboard", href: "/superadmin", icon: BarChart3, roles: ["superadmin"], permission: "canManagePlatform" },
+    { name: "User Management", nameKey: "nav.userManagement", href: "/superadmin/users", icon: Users, roles: ["superadmin"], permission: "canManagePlatform" },
+    { name: "System Health", nameKey: "nav.systemHealth", href: "/superadmin/health", icon: HeartPulse, roles: ["superadmin"], permission: "canViewSystemMetrics" },
     
     // Admin
-    { name: "Dashboard", nameKey: "nav.dashboard", href: "/admin", icon: BarChart3, roles: ["admin"] },
+    { name: "Dashboard", nameKey: "nav.dashboard", href: "/admin", icon: BarChart3, roles: ["admin"], permission: "canManageAllAgencies" },
     
     // Agency
     { name: "Dashboard", nameKey: "nav.dashboard", href: "/agency", icon: BarChart3, roles: ["agency"] },
-    { name: "Campaigns", nameKey: "nav.campaigns", href: "/agency/campaigns", icon: Target, roles: ["agency"] },
-    { name: "Projects", nameKey: "nav.projects", href: "/agency/projects", icon: Briefcase, roles: ["agency"] },
-    { name: "Leads", nameKey: "nav.leads", href: "/agency/leads", icon: Users, roles: ["agency"] },
-    { name: "Analytics", nameKey: "nav.analytics", href: "/agency/analytics", icon: TrendingUp, roles: ["agency"] },
-    { name: "Team", nameKey: "nav.team", href: "/agency/team", icon: UserCheck, roles: ["agency"] },
+    { name: "Campaigns", nameKey: "nav.campaigns", href: "/agency/campaigns", icon: Target, roles: ["agency"], permission: "canCreateCampaigns" },
+    { name: "Projects", nameKey: "nav.projects", href: "/agency/projects", icon: Briefcase, roles: ["agency"], permission: "canManageClients" },
+    { name: "Leads", nameKey: "nav.leads", href: "/agency/leads", icon: Users, roles: ["agency"], permission: "canManageLeads" },
+    { name: "Analytics", nameKey: "nav.analytics", href: "/agency/analytics", icon: TrendingUp, roles: ["agency"], permission: "canViewAnalytics" },
+    { name: "Team", nameKey: "nav.team", href: "/agency/team", icon: UserCheck, roles: ["agency"], permission: "canManageTeam" },
     
     // Media Buyer
     { name: "Dashboard", nameKey: "nav.dashboard", href: "/media_buyer", icon: BarChart3, roles: ["media_buyer"] },
-    { name: "Campaigns", nameKey: "nav.campaigns", href: "/media_buyer/campaigns", icon: Target, roles: ["media_buyer"] },
-    { name: "Creative Studio", nameKey: "nav.creativeStudio", href: "/media_buyer/creative", icon: Palette, roles: ["media_buyer"] },
-    { name: "Optimization", nameKey: "nav.optimization", href: "/media_buyer/optimization", icon: Lightbulb, roles: ["media_buyer"] },
-    { name: "Leads", nameKey: "nav.leads", href: "/media_buyer/leads", icon: Users, roles: ["media_buyer"] },
-    { name: "Analytics", nameKey: "nav.analytics", href: "/media_buyer/analytics", icon: TrendingUp, roles: ["media_buyer"] },
+    { name: "Campaigns", nameKey: "nav.campaigns", href: "/media_buyer/campaigns", icon: Target, roles: ["media_buyer"], permission: "canCreateCampaigns" },
+    { name: "Creative Studio", nameKey: "nav.creativeStudio", href: "/media_buyer/creative", icon: Palette, roles: ["media_buyer"], permission: "canUseAI" },
+    { name: "Optimization", nameKey: "nav.optimization", href: "/media_buyer/optimization", icon: Lightbulb, roles: ["media_buyer"], permission: "canUseAI" },
+    { name: "Leads", nameKey: "nav.leads", href: "/media_buyer/leads", icon: Users, roles: ["media_buyer"], permission: "canManageLeads" },
+    { name: "Analytics", nameKey: "nav.analytics", href: "/media_buyer/analytics", icon: TrendingUp, roles: ["media_buyer"], permission: "canViewAnalytics" },
     
     // Support
-    { name: "Dashboard", nameKey: "nav.dashboard", href: "/support", icon: BarChart3, roles: ["support"] },
+    { name: "Dashboard", nameKey: "nav.dashboard", href: "/support", icon: BarChart3, roles: ["support"], permission: "canAccessSupport" },
     
     // Shared
     { name: "Settings", nameKey: "nav.settings", href: "/settings", icon: Settings, roles: ["superadmin", "admin", "agency", "media_buyer", "support"] },
   ];
 
-  return allNavItems.filter(item => item.roles.includes(role));
+  return allNavItems.filter(item => {
+    if (!item.roles.includes(user.role)) {
+      return false;
+    }
+    if (item.permission && !user.permissions[item.permission]) {
+      return false;
+    }
+    return true;
+  });
 };
 
 export default function Layout({ children }: LayoutProps) {
@@ -104,7 +114,7 @@ export default function Layout({ children }: LayoutProps) {
     return null; // Or a loading spinner, or redirect
   }
 
-  const navigation = getNavigation(user.role);
+  const navigation = getNavigation(user);
 
   const handleLogout = () => {
     logout();
