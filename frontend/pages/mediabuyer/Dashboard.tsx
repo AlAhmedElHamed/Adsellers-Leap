@@ -36,6 +36,12 @@ export default function MediaBuyerDashboard() {
     enabled: !!teamId,
   });
 
+  const { data: campaignsData, isLoading: campaignsLoading } = useQuery({
+    queryKey: ["media-buyer-campaigns", teamId],
+    queryFn: () => backend.campaigns.list({ teamId: teamId! }),
+    enabled: !!teamId,
+  });
+
   const { data: aiRecommendations, isLoading: aiLoading } = useQuery({
     queryKey: ["media-buyer-ai-recommendations"],
     queryFn: () => backend.ai.listRecommendations({ status: "pending", limit: 5 }),
@@ -46,7 +52,7 @@ export default function MediaBuyerDashboard() {
     queryFn: () => backend.leads.list({ limit: 5 }),
   });
 
-  if (dashboardLoading) {
+  if (dashboardLoading || campaignsLoading) {
     return (
       <div className="space-y-6">
         <div className="h-8 w-48 bg-gray-200 rounded animate-pulse" />
@@ -67,7 +73,7 @@ export default function MediaBuyerDashboard() {
   }
 
   const metrics = dashboardData?.metrics;
-  const campaigns = dashboardData?.recentActivity || [];
+  const campaigns = campaignsData?.campaigns || [];
   const recommendations = aiRecommendations?.recommendations || [];
   const leads = leadsData?.leads || [];
 
@@ -180,17 +186,17 @@ export default function MediaBuyerDashboard() {
               ) : (
                 <div className="space-y-4">
                   {campaigns.map((campaign) => (
-                    <div key={campaign.campaignId} className="flex items-center justify-between p-4 border rounded-lg">
+                    <div key={campaign.id} className="flex items-center justify-between p-4 border rounded-lg">
                       <div className="flex items-center gap-4">
                         <div>
-                          <Link to={`/media_buyer/campaigns/${campaign.campaignId}`}>
+                          <Link to={`/media_buyer/campaigns/${campaign.id}`}>
                             <h4 className="font-medium hover:text-[#025964] cursor-pointer">
-                              {campaign.campaignName}
+                              {campaign.name}
                             </h4>
                           </Link>
                           <div className="flex items-center gap-4 text-sm text-muted-foreground">
                             <Badge variant="outline" className="capitalize">{campaign.platform}</Badge>
-                            <span>Created {new Date(campaign.timestamp).toLocaleDateString()}</span>
+                            <span>Created {new Date(campaign.createdAt).toLocaleDateString()}</span>
                           </div>
                         </div>
                       </div>

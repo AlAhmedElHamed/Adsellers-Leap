@@ -2,11 +2,13 @@ import { api } from "encore.dev/api";
 import { Query } from "encore.dev/api";
 import { campaignsDB } from "./db";
 import type { Campaign, CampaignPlatform, CampaignStatus } from "./types";
+import { projects } from "~encore/clients";
 
 export interface ListCampaignsRequest {
   platform?: Query<CampaignPlatform>;
   status?: Query<CampaignStatus>;
   projectId?: Query<number>;
+  teamId?: Query<string>;
   limit?: Query<number>;
   offset?: Query<number>;
 }
@@ -26,6 +28,15 @@ export const list = api<ListCampaignsRequest, ListCampaignsResponse>(
     let whereClause = "";
     const params: any[] = [];
     let paramIndex = 1;
+
+    let projectIds: number[] | undefined;
+    if (req.teamId) {
+      const projectData = await projects.list({ teamId: req.teamId, limit: 1000 });
+      projectIds = projectData.projects.map(p => p.id);
+      if (projectIds.length === 0) {
+        return { campaigns: [], total: 0 };
+      }
+    }
     
     if (req.platform) {
       whereClause += `WHERE platform = $${paramIndex}`;
@@ -44,6 +55,12 @@ export const list = api<ListCampaignsRequest, ListCampaignsResponse>(
       params.push(req.projectId);
       paramIndex++;
     }
+
+    if (projectIds) {
+      whereClause += whereClause ? ` AND project_id = ANY($${paramIndex})` : `WHERE project_id = ANY($${paramIndex})`;
+      params.push(projectIds);
+      paramIndex++;
+    }
     
     const campaigns = await campaignsDB.rawQueryAll<Campaign>(
       `SELECT id, name, platform, status, budget, spent, start_date as "startDate", end_date as "endDate", 
@@ -55,14 +72,14 @@ export const list = api<ListCampaignsRequest, ListCampaignsResponse>(
       ...params, limit, offset
     );
     
-    const totalResult = await campaignsDB.rawQueryRow<{ count: number }>(
+    const totalResult = await campaignsDB.rawQueryRow<{ count: string }>(
       `SELECT COUNT(*) as count FROM campaigns ${whereClause}`,
       ...params
     );
     
     return {
       campaigns,
-      total: totalResult?.count || 0
+      total: parseInt(totalResult?.count || "0", 10)
     };
   }
 );

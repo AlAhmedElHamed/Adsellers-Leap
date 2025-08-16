@@ -479,6 +479,7 @@ export namespace campaigns {
                 platform:  params.platform === undefined ? undefined : String(params.platform),
                 projectId: params.projectId === undefined ? undefined : String(params.projectId),
                 status:    params.status === undefined ? undefined : String(params.status),
+                teamId:    params.teamId,
             })
 
             // Now make the actual call to the API
