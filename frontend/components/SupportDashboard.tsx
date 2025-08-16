@@ -11,91 +11,33 @@ import {
   MessageSquare, 
   Clock, 
   CheckCircle, 
-  AlertTriangle,
   Users,
   Activity,
   Search,
-  Filter,
-  Phone,
   Mail,
   ExternalLink,
   Database,
   Server,
   Zap
 } from "lucide-react";
-import { formatNumber } from "../utils/format";
+import { formatTimeAgo } from "../utils/format";
 
 export default function SupportDashboard() {
   const [searchTerm, setSearchTerm] = useState("");
   const [priorityFilter, setPriorityFilter] = useState<string>("all");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>("open");
 
-  const { data: supportStats, isLoading: statsLoading } = useQuery({
-    queryKey: ["support-stats"],
-    queryFn: () => ({
-      openTickets: 23,
-      inProgressTickets: 15,
-      resolvedToday: 42,
-      avgResponseTime: "1.2 hours",
-      customerSatisfaction: 94,
-      activeChats: 8,
-      systemHealth: "healthy",
-      apiStatus: "operational"
+  const { data: ticketsData, isLoading: ticketsLoading } = useQuery({
+    queryKey: ["support-tickets", statusFilter, priorityFilter],
+    queryFn: () => backend.teams.listTickets({
+      status: statusFilter !== "all" ? statusFilter as any : undefined,
+      priority: priorityFilter !== "all" ? priorityFilter as any : undefined,
     }),
   });
 
-  const { data: tickets, isLoading: ticketsLoading } = useQuery({
-    queryKey: ["support-tickets"],
-    queryFn: () => [
-      {
-        id: 1,
-        subject: "Campaign not delivering impressions",
-        customer: "Digital Marketing Pro",
-        email: "support@digitalmarketingpro.com",
-        priority: "high",
-        status: "open",
-        category: "technical",
-        created: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2 hours ago
-        lastUpdate: new Date(Date.now() - 30 * 60 * 1000), // 30 minutes ago
-        description: "Facebook campaign created yesterday but showing 0 impressions. Budget is active and targeting seems correct."
-      },
-      {
-        id: 2,
-        subject: "Billing question about invoice #12345",
-        customer: "Growth Agency",
-        email: "billing@growthagency.com",
-        priority: "medium",
-        status: "in_progress",
-        category: "billing",
-        created: new Date(Date.now() - 4 * 60 * 60 * 1000), // 4 hours ago
-        lastUpdate: new Date(Date.now() - 15 * 60 * 1000), // 15 minutes ago
-        description: "Need clarification on charges for additional team members in last month's invoice."
-      },
-      {
-        id: 3,
-        subject: "API integration help needed",
-        customer: "Ad Masters",
-        email: "tech@admasters.com",
-        priority: "low",
-        status: "open",
-        category: "integration",
-        created: new Date(Date.now() - 6 * 60 * 60 * 1000), // 6 hours ago
-        lastUpdate: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2 hours ago
-        description: "Having trouble connecting TikTok Ads account through the API. Getting authentication errors."
-      },
-      {
-        id: 4,
-        subject: "Feature request: Custom reporting",
-        customer: "Creative Ads Co",
-        email: "requests@creativeads.com",
-        priority: "low",
-        status: "open",
-        category: "feature_request",
-        created: new Date(Date.now() - 8 * 60 * 60 * 1000), // 8 hours ago
-        lastUpdate: new Date(Date.now() - 4 * 60 * 60 * 1000), // 4 hours ago
-        description: "Would like to have custom dashboard widgets for client reporting with white-label options."
-      }
-    ],
+  const { data: allTicketsData } = useQuery({
+    queryKey: ["all-support-tickets"],
+    queryFn: () => backend.teams.listTickets({}),
   });
 
   const { data: systemStatus, isLoading: systemLoading } = useQuery({
@@ -119,13 +61,20 @@ export default function SupportDashboard() {
     }),
   });
 
-  const filteredTickets = tickets?.filter(ticket => {
-    const matchesSearch = ticket.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         ticket.customer.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesPriority = priorityFilter === "all" || ticket.priority === priorityFilter;
-    const matchesStatus = statusFilter === "all" || ticket.status === statusFilter;
-    return matchesSearch && matchesPriority && matchesStatus;
-  }) || [];
+  const tickets = ticketsData?.tickets || [];
+  const allTickets = allTicketsData?.tickets || [];
+
+  const filteredTickets = tickets.filter(ticket => 
+    ticket.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    ticket.description.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const stats = {
+    open: allTickets.filter(t => t.status === 'open').length,
+    inProgress: allTickets.filter(t => t.status === 'in_progress').length,
+    resolved: allTickets.filter(t => t.status === 'resolved').length,
+    closed: allTickets.filter(t => t.status === 'closed').length,
+  };
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
@@ -157,27 +106,12 @@ export default function SupportDashboard() {
     }
   };
 
-  const formatTimeAgo = (date: Date) => {
-    const now = new Date();
-    const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60));
-    
-    if (diffInMinutes < 60) {
-      return `${diffInMinutes} minutes ago`;
-    } else if (diffInMinutes < 1440) {
-      const hours = Math.floor(diffInMinutes / 60);
-      return `${hours} hour${hours > 1 ? 's' : ''} ago`;
-    } else {
-      const days = Math.floor(diffInMinutes / 1440);
-      return `${days} day${days > 1 ? 's' : ''} ago`;
-    }
-  };
-
-  if (statsLoading) {
+  if (ticketsLoading) {
     return (
       <div className="space-y-6">
         <div className="h-8 w-48 bg-gray-200 rounded animate-pulse" />
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {[...Array(8)].map((_, i) => (
+          {[...Array(4)].map((_, i) => (
             <Card key={i}>
               <CardHeader>
                 <div className="h-4 w-20 bg-gray-200 rounded animate-pulse" />
@@ -209,22 +143,22 @@ export default function SupportDashboard() {
             <MessageSquare className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">{supportStats?.openTickets || 0}</div>
+            <div className="text-2xl font-bold text-red-600">{stats.open}</div>
             <p className="text-xs text-muted-foreground">
-              {supportStats?.inProgressTickets || 0} in progress
+              {stats.inProgress} in progress
             </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Resolved Today</CardTitle>
+            <CardTitle className="text-sm font-medium">Resolved Tickets</CardTitle>
             <CheckCircle className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">{supportStats?.resolvedToday || 0}</div>
+            <div className="text-2xl font-bold text-green-600">{stats.resolved}</div>
             <p className="text-xs text-muted-foreground">
-              +12% from yesterday
+              Total resolved tickets
             </p>
           </CardContent>
         </Card>
@@ -235,7 +169,7 @@ export default function SupportDashboard() {
             <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{supportStats?.avgResponseTime || "N/A"}</div>
+            <div className="text-2xl font-bold">1.2 hours</div>
             <p className="text-xs text-muted-foreground">
               Target: &lt; 2 hours
             </p>
@@ -248,7 +182,7 @@ export default function SupportDashboard() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">{supportStats?.customerSatisfaction || 0}%</div>
+            <div className="text-2xl font-bold text-green-600">94%</div>
             <p className="text-xs text-muted-foreground">
               Based on 156 responses
             </p>
@@ -343,21 +277,13 @@ export default function SupportDashboard() {
                           <div className="flex items-center gap-4 text-xs text-muted-foreground">
                             <span className="flex items-center gap-1">
                               <Users className="h-3 w-3" />
-                              {ticket.customer}
+                              User ID: {ticket.userId}
                             </span>
-                            <span className="flex items-center gap-1">
-                              <Mail className="h-3 w-3" />
-                              {ticket.email}
-                            </span>
-                            <span>Created: {formatTimeAgo(ticket.created)}</span>
-                            <span>Updated: {formatTimeAgo(ticket.lastUpdate)}</span>
+                            <span>Created: {formatTimeAgo(ticket.createdAt)}</span>
+                            <span>Updated: {formatTimeAgo(ticket.updatedAt)}</span>
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Button variant="outline" size="sm">
-                            <Phone className="mr-1 h-3 w-3" />
-                            Call
-                          </Button>
                           <Button variant="outline" size="sm">
                             <Mail className="mr-1 h-3 w-3" />
                             Reply
@@ -402,7 +328,7 @@ export default function SupportDashboard() {
                   </CardHeader>
                   <CardContent>
                     <div className="text-3xl font-bold text-blue-600 mb-2">
-                      {supportStats?.activeChats || 0}
+                      8
                     </div>
                     <p className="text-sm text-muted-foreground">
                       Currently in progress

@@ -643,6 +643,12 @@ import {
     updateInvitation as api_teams_invitations_updateInvitation
 } from "~backend/teams/invitations";
 import {
+    createTicket as api_teams_support_createTicket,
+    getTicket as api_teams_support_getTicket,
+    listTickets as api_teams_support_listTickets,
+    updateTicket as api_teams_support_updateTicket
+} from "~backend/teams/support";
+import {
     addTeamMember as api_teams_teams_addTeamMember,
     createTeam as api_teams_teams_createTeam,
     deleteTeam as api_teams_teams_deleteTeam,
@@ -672,6 +678,7 @@ export namespace teams {
             this.createClient = this.createClient.bind(this)
             this.createInvitation = this.createInvitation.bind(this)
             this.createTeam = this.createTeam.bind(this)
+            this.createTicket = this.createTicket.bind(this)
             this.createUser = this.createUser.bind(this)
             this.deleteClient = this.deleteClient.bind(this)
             this.deleteInvitation = this.deleteInvitation.bind(this)
@@ -679,18 +686,21 @@ export namespace teams {
             this.getClient = this.getClient.bind(this)
             this.getInvitation = this.getInvitation.bind(this)
             this.getTeam = this.getTeam.bind(this)
+            this.getTicket = this.getTicket.bind(this)
             this.getUser = this.getUser.bind(this)
             this.listActivityLogs = this.listActivityLogs.bind(this)
             this.listClients = this.listClients.bind(this)
             this.listInvitations = this.listInvitations.bind(this)
             this.listTeamMembers = this.listTeamMembers.bind(this)
             this.listTeams = this.listTeams.bind(this)
+            this.listTickets = this.listTickets.bind(this)
             this.listUsers = this.listUsers.bind(this)
             this.removeTeamMember = this.removeTeamMember.bind(this)
             this.updateClient = this.updateClient.bind(this)
             this.updateInvitation = this.updateInvitation.bind(this)
             this.updateTeam = this.updateTeam.bind(this)
             this.updateTeamMember = this.updateTeamMember.bind(this)
+            this.updateTicket = this.updateTicket.bind(this)
             this.updateUser = this.updateUser.bind(this)
         }
 
@@ -744,6 +754,15 @@ export namespace teams {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/teams`, {method: "POST", body: JSON.stringify(params)})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_teams_teams_createTeam>
+        }
+
+        /**
+         * Creates a new support ticket.
+         */
+        public async createTicket(params: RequestType<typeof api_teams_support_createTicket>): Promise<ResponseType<typeof api_teams_support_createTicket>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/teams/support/tickets`, {method: "POST", body: JSON.stringify(params)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_teams_support_createTicket>
         }
 
         /**
@@ -801,6 +820,15 @@ export namespace teams {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/teams/${encodeURIComponent(params.id)}`, {method: "GET", body: undefined})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_teams_teams_getTeam>
+        }
+
+        /**
+         * Retrieves a specific support ticket by ID.
+         */
+        public async getTicket(params: { id: string }): Promise<ResponseType<typeof api_teams_support_getTicket>> {
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/teams/support/tickets/${encodeURIComponent(params.id)}`, {method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_teams_support_getTicket>
         }
 
         /**
@@ -900,6 +928,26 @@ export namespace teams {
         }
 
         /**
+         * Retrieves support tickets with optional filtering.
+         */
+        public async listTickets(params: RequestType<typeof api_teams_support_listTickets>): Promise<ResponseType<typeof api_teams_support_listTickets>> {
+            // Convert our params into the objects we need for the request
+            const query = makeRecord<string, string | string[]>({
+                assignedTo: params.assignedTo,
+                limit:      params.limit === undefined ? undefined : String(params.limit),
+                offset:     params.offset === undefined ? undefined : String(params.offset),
+                priority:   params.priority === undefined ? undefined : String(params.priority),
+                status:     params.status === undefined ? undefined : String(params.status),
+                teamId:     params.teamId,
+                userId:     params.userId,
+            })
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/teams/support/tickets`, {query, method: "GET", body: undefined})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_teams_support_listTickets>
+        }
+
+        /**
          * Retrieves users with optional filtering.
          */
         public async listUsers(params: RequestType<typeof api_teams_users_listUsers>): Promise<ResponseType<typeof api_teams_users_listUsers>> {
@@ -987,6 +1035,22 @@ export namespace teams {
             // Now make the actual call to the API
             const resp = await this.baseClient.callTypedAPI(`/teams/${encodeURIComponent(params.teamId)}/members/${encodeURIComponent(params.userId)}`, {method: "PUT", body: JSON.stringify(body)})
             return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_teams_teams_updateTeamMember>
+        }
+
+        /**
+         * Updates a support ticket.
+         */
+        public async updateTicket(params: RequestType<typeof api_teams_support_updateTicket>): Promise<ResponseType<typeof api_teams_support_updateTicket>> {
+            // Construct the body with only the fields which we want encoded within the body (excluding query string or header fields)
+            const body: Record<string, any> = {
+                assignedTo: params.assignedTo,
+                priority:   params.priority,
+                status:     params.status,
+            }
+
+            // Now make the actual call to the API
+            const resp = await this.baseClient.callTypedAPI(`/teams/support/tickets/${encodeURIComponent(params.id)}`, {method: "PUT", body: JSON.stringify(body)})
+            return JSON.parse(await resp.text(), dateReviver) as ResponseType<typeof api_teams_support_updateTicket>
         }
 
         /**
