@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import backend from "~backend/client";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { HeartPulse, CheckCircle, AlertTriangle, Server, Database } from "lucide-react";
+import { HeartPulse, CheckCircle, AlertTriangle, Server, Plug } from "lucide-react";
 
 export default function SystemHealthMonitor() {
   const { data, isLoading } = useQuery({
@@ -19,7 +19,9 @@ export default function SystemHealthMonitor() {
     switch (status) {
       case "operational": return "bg-green-100 text-green-800";
       case "degraded_performance": return "bg-yellow-100 text-yellow-800";
-      default: return "bg-red-100 text-red-800";
+      case "partial_outage": return "bg-orange-100 text-orange-800";
+      case "major_outage": return "bg-red-100 text-red-800";
+      default: return "bg-gray-100 text-gray-800";
     }
   };
 
@@ -30,6 +32,8 @@ export default function SystemHealthMonitor() {
     }
   };
 
+  const isIntegration = (name: string) => ["google", "facebook", "tiktok", "snapchat", "linkedin"].includes(name);
+
   return (
     <Card>
       <CardHeader>
@@ -38,7 +42,7 @@ export default function SystemHealthMonitor() {
           System Health
         </CardTitle>
         <CardDescription>
-          Real-time status of platform services.
+          Real-time status of platform services. Last checked: {data?.lastChecked ? new Date(data.lastChecked).toLocaleTimeString() : 'N/A'}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -47,7 +51,7 @@ export default function SystemHealthMonitor() {
           <div className="flex items-center gap-2">
             {getStatusIcon(data?.status || "")}
             <span className="font-semibold capitalize">
-              {data?.status.replace("_", " ")}
+              {data?.status.replace(/_/g, " ") || "Unknown"}
             </span>
           </div>
         </div>
@@ -69,11 +73,11 @@ export default function SystemHealthMonitor() {
           {data?.serviceHealth.map(service => (
             <div key={service.name} className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Server className="h-4 w-4 text-muted-foreground" />
+                {isIntegration(service.name) ? <Plug className="h-4 w-4 text-muted-foreground" /> : <Server className="h-4 w-4 text-muted-foreground" />}
                 <span className="capitalize">{service.name}</span>
               </div>
               <Badge className={getStatusColor(service.status)}>
-                {service.status.replace("_", " ")}
+                {service.status.replace(/_/g, " ")}
               </Badge>
             </div>
           ))}

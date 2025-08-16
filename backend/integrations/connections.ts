@@ -1,6 +1,6 @@
 import { api, APIError } from "encore.dev/api";
 import { integrationsDB } from "./db";
-import type { Connection, Platform } from "./types";
+import type { Connection, Platform, ConnectionStatus } from "./types";
 
 export interface ListConnectionsResponse {
   connections: Connection[];
@@ -40,3 +40,57 @@ export const disconnect = api<DisconnectRequest, void>(
     `;
   }
 );
+
+export interface PlatformStatus {
+  platform: Platform;
+  status: ConnectionStatus;
+  connectedAccounts: number;
+}
+
+export interface PlatformStatusesResponse {
+  statuses: PlatformStatus[];
+}
+
+// Gets the status of all platform integrations. For system monitoring.
+export const getPlatformStatuses = api<void, PlatformStatusesResponse>({
+  method: "GET",
+  path: "/integrations/platform-statuses",
+}, async () => {
+  const results = await integrationsDB.queryAll<{ platform: Platform; status: ConnectionStatus; count: string }>`
+    SELECT platform, status, COUNT(*) as count
+    FROM connections
+    GROUP BY platform, status
+  `;
+
+  const platformMap = new Map<Platform, { connected: number; error: number }>();
+
+  for (const res of results) {
+    if (!platformMap.has(res.platform)) {
+      platformMap.set(res.platform, { connected: 0, error: 0 });
+    }
+    const counts = platformMap.get(res.platform)!;
+    if (res.status === 'connected') {
+      counts.connected = parseInt(res.count, 10);
+    } else if (res.status === 'error') {
+      counts.error = parseInt(res.count, 10);
+    }
+  }
+
+  const allPlatforms: Platform[] = ["google", "facebook", "tiktok", "snapchat", "linkedin"];
+  const statuses: PlatformStatus[] = allPlatforms.map(p => {
+    const counts = platformMap.get(p) || { connected: 0, error: 0 };
+    let status: ConnectionStatus = 'disconnected';
+    if (counts.error > 0) {
+      status = 'error';
+    } else if (counts.connected > 0) {
+      status = 'connected';
+    }
+    return {
+      platform: p,
+      status,
+      connectedAccounts: counts.connected,
+    };
+  });
+
+  return { statuses };
+});

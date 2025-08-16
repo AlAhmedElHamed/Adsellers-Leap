@@ -18,7 +18,8 @@ import {
   ExternalLink,
   Database,
   Server,
-  Zap
+  Zap,
+  HeartPulse
 } from "lucide-react";
 import { formatTimeAgo } from "../../utils/format";
 import SystemHealthMonitor from "../../components/system/SystemHealthMonitor";
@@ -39,27 +40,6 @@ export default function SupportDashboard() {
   const { data: allTicketsData } = useQuery({
     queryKey: ["all-support-tickets"],
     queryFn: () => backend.teams.listTickets({}),
-  });
-
-  const { data: systemStatus, isLoading: systemLoading } = useQuery({
-    queryKey: ["system-status"],
-    queryFn: () => ({
-      services: [
-        { name: "API Gateway", status: "operational", uptime: "99.9%", responseTime: "45ms" },
-        { name: "Campaign Engine", status: "operational", uptime: "99.8%", responseTime: "120ms" },
-        { name: "AI Services", status: "degraded", uptime: "98.5%", responseTime: "250ms" },
-        { name: "Analytics DB", status: "operational", uptime: "99.9%", responseTime: "15ms" },
-        { name: "Payment System", status: "operational", uptime: "100%", responseTime: "80ms" },
-        { name: "Notification Service", status: "operational", uptime: "99.7%", responseTime: "35ms" }
-      ],
-      integrations: [
-        { name: "Facebook Ads", status: "operational", lastSync: "2 minutes ago" },
-        { name: "Google Ads", status: "operational", lastSync: "1 minute ago" },
-        { name: "TikTok Ads", status: "issues", lastSync: "15 minutes ago" },
-        { name: "Snapchat Ads", status: "operational", lastSync: "3 minutes ago" },
-        { name: "LinkedIn Ads", status: "operational", lastSync: "5 minutes ago" }
-      ]
-    }),
   });
 
   const tickets = ticketsData?.tickets || [];
@@ -93,16 +73,6 @@ export default function SupportDashboard() {
       case "in_progress": return "bg-blue-100 text-blue-800";
       case "resolved": return "bg-green-100 text-green-800";
       case "closed": return "bg-gray-100 text-gray-800";
-      default: return "bg-gray-100 text-gray-800";
-    }
-  };
-
-  const getServiceStatusColor = (status: string) => {
-    switch (status) {
-      case "operational": return "bg-green-100 text-green-800";
-      case "degraded": return "bg-yellow-100 text-yellow-800";
-      case "issues": return "bg-red-100 text-red-800";
-      case "maintenance": return "bg-blue-100 text-blue-800";
       default: return "bg-gray-100 text-gray-800";
     }
   };

@@ -16,7 +16,8 @@ import {
   CreditCard,
   BarChart3,
   AlertTriangle,
-  CheckCircle
+  CheckCircle,
+  HeartPulse
 } from "lucide-react";
 import { formatCurrency, formatNumber } from "../../utils/format";
 import SystemHealthMonitor from "../../components/system/SystemHealthMonitor";
@@ -137,13 +138,55 @@ export default function SuperAdminDashboard() {
         </Card>
       </div>
 
-      <Tabs defaultValue="settings" className="space-y-6">
+      <Tabs defaultValue="overview" className="space-y-6">
         <TabsList>
+          <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="settings">Platform Settings</TabsTrigger>
           <TabsTrigger value="billing">Billing & Plans</TabsTrigger>
           <TabsTrigger value="integrations">API Integrations</TabsTrigger>
           <TabsTrigger value="activity">System Activity</TabsTrigger>
+          <TabsTrigger value="health">System Health</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="overview" className="space-y-6">
+          <div className="grid gap-6 md:grid-cols-2">
+            <Card className="bg-white rounded-xl shadow-sm">
+              <CardHeader>
+                <CardTitle>Recent Platform Activity</CardTitle>
+                <CardDescription>
+                  System-wide events and user actions
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {activityLoading ? (
+                  <div className="space-y-2">
+                    {[...Array(5)].map((_, i) => (
+                      <div key={i} className="h-16 bg-gray-200 rounded animate-pulse" />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {recentActivity?.map((activity) => (
+                      <div key={activity.id} className="flex items-center justify-between p-3 border rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <Activity className="h-4 w-4 text-muted-foreground" />
+                          <div>
+                            <p className="font-medium">{activity.action}</p>
+                            <p className="text-sm text-muted-foreground">{activity.user}</p>
+                          </div>
+                        </div>
+                        <span className="text-sm text-muted-foreground">
+                          {activity.timestamp.toLocaleTimeString()}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+            <SystemHealthMonitor />
+          </div>
+        </TabsContent>
 
         <TabsContent value="settings" className="space-y-6">
           <div className="grid gap-6 md:grid-cols-2">
@@ -375,6 +418,10 @@ export default function SuperAdminDashboard() {
               )}
             </CardContent>
           </Card>
+        </TabsContent>
+        
+        <TabsContent value="health" className="space-y-6">
+          <SystemHealthMonitor />
         </TabsContent>
       </Tabs>
     </div>
