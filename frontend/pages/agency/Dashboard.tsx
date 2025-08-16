@@ -78,7 +78,7 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
         <div className="h-8 w-48 bg-gray-200 rounded animate-pulse" />
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {[...Array(8)].map((_, i) => (
-            <Card key={i}>
+            <Card key={i} className="bg-white rounded-xl shadow-sm">
               <CardHeader>
                 <div className="h-4 w-20 bg-gray-200 rounded animate-pulse" />
               </CardHeader>
@@ -115,8 +115,23 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
       </div>
 
       {/* Key Agency Metrics */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <Card className="bg-[#025964] text-white rounded-xl shadow-lg">
+          <CardHeader>
+            <CardTitle className="text-lg">Monthly Spend</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-4xl font-bold">
+              {formatCurrency(agencyStats?.monthlySpend || 0)}
+            </div>
+            <p className="text-sm text-green-300 flex items-center">
+              <TrendingUp className="mr-1 h-4 w-4" />
+              Total: {formatCurrency(metrics?.totalSpent || 0)}
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-white rounded-xl shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Team Members</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
@@ -129,7 +144,7 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="bg-white rounded-xl shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Active Clients</CardTitle>
             <Building className="h-4 w-4 text-muted-foreground" />
@@ -142,7 +157,7 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="bg-white rounded-xl shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Active Campaigns</CardTitle>
             <Target className="h-4 w-4 text-muted-foreground" />
@@ -151,77 +166,6 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
             <div className="text-2xl font-bold">{metrics?.activeCampaigns || 0}</div>
             <p className="text-xs text-muted-foreground">
               of {agencyStats?.planLimits.maxCampaigns} limit
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Monthly Spend</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {formatCurrency(agencyStats?.monthlySpend || 0)}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Total: {formatCurrency(metrics?.totalSpent || 0)}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">AI Credits</CardTitle>
-            <BarChart3 className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{agencyStats?.planLimits.aiCreditsUsed || 0}</div>
-            <p className="text-xs text-muted-foreground">
-              of {agencyStats?.planLimits.aiCreditsLimit} this month
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Avg. CTR</CardTitle>
-            <TrendingUp className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {((metrics?.averageCtr || 0) * 100).toFixed(2)}%
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Across all campaigns
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Conversions</CardTitle>
-            <Target className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {formatNumber(metrics?.totalConversions || 0)}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              This month
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Plan Status</CardTitle>
-            <CreditCard className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-lg font-bold capitalize">{agencyStats?.planType}</div>
-            <p className="text-xs text-muted-foreground">
-              Active subscription
             </p>
           </CardContent>
         </Card>
@@ -238,7 +182,7 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
 
         <TabsContent value="overview" className="space-y-6">
           <div className="grid gap-6 md:grid-cols-2">
-            <Card>
+            <Card className="bg-white rounded-xl shadow-sm">
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle>Recent Campaigns</CardTitle>
@@ -279,7 +223,7 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="bg-white rounded-xl shadow-sm">
               <CardHeader>
                 <CardTitle>Team Performance</CardTitle>
                 <CardDescription>
@@ -315,7 +259,7 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
             </Card>
           </div>
 
-          <Card>
+          <Card className="bg-white rounded-xl shadow-sm">
             <CardHeader>
               <CardTitle>Client Overview</CardTitle>
               <CardDescription>
@@ -360,7 +304,7 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
         </TabsContent>
 
         <TabsContent value="clients" className="space-y-6">
-          <Card>
+          <Card className="bg-white rounded-xl shadow-sm">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
@@ -369,7 +313,7 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
                     Manage your clients and their campaign assignments
                   </CardDescription>
                 </div>
-                <Button>
+                <Button className="bg-[#025964] text-white hover:bg-[#025964]/90">
                   <Plus className="mr-2 h-4 w-4" />
                   Add Client
                 </Button>
@@ -412,7 +356,7 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
 
         <TabsContent value="billing" className="space-y-6">
           <div className="grid gap-6 md:grid-cols-2">
-            <Card>
+            <Card className="bg-white rounded-xl shadow-sm">
               <CardHeader>
                 <CardTitle>Current Plan</CardTitle>
                 <CardDescription>
@@ -442,13 +386,13 @@ export default function AgencyDashboard({ currentUserId }: AgencyDashboardProps)
                     {agencyStats?.planLimits.aiCreditsUsed} / {agencyStats?.planLimits.aiCreditsLimit}
                   </span>
                 </div>
-                <Button className="w-full">
+                <Button className="w-full bg-[#025964] text-white hover:bg-[#025964]/90">
                   Upgrade Plan
                 </Button>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="bg-white rounded-xl shadow-sm">
               <CardHeader>
                 <CardTitle>Billing Information</CardTitle>
                 <CardDescription>

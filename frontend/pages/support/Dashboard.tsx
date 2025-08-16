@@ -113,7 +113,7 @@ export default function SupportDashboard() {
         <div className="h-8 w-48 bg-gray-200 rounded animate-pulse" />
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {[...Array(4)].map((_, i) => (
-            <Card key={i}>
+            <Card key={i} className="bg-white rounded-xl shadow-sm">
               <CardHeader>
                 <div className="h-4 w-20 bg-gray-200 rounded animate-pulse" />
               </CardHeader>
@@ -137,8 +137,8 @@ export default function SupportDashboard() {
       </div>
 
       {/* Support Metrics */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <Card className="bg-white rounded-xl shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Open Tickets</CardTitle>
             <MessageSquare className="h-4 w-4 text-muted-foreground" />
@@ -151,7 +151,7 @@ export default function SupportDashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="bg-white rounded-xl shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Resolved Tickets</CardTitle>
             <CheckCircle className="h-4 w-4 text-muted-foreground" />
@@ -164,7 +164,7 @@ export default function SupportDashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="bg-white rounded-xl shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Avg Response Time</CardTitle>
             <Clock className="h-4 w-4 text-muted-foreground" />
@@ -177,7 +177,7 @@ export default function SupportDashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="bg-white rounded-xl shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Customer Satisfaction</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
@@ -200,7 +200,7 @@ export default function SupportDashboard() {
         </TabsList>
 
         <TabsContent value="tickets" className="space-y-6">
-          <Card>
+          <Card className="bg-white rounded-xl shadow-sm">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
@@ -289,7 +289,7 @@ export default function SupportDashboard() {
                             <Mail className="mr-1 h-3 w-3" />
                             Reply
                           </Button>
-                          <Button size="sm">
+                          <Button size="sm" className="bg-[#025964] text-white hover:bg-[#025964]/90">
                             <ExternalLink className="mr-1 h-3 w-3" />
                             View
                           </Button>
@@ -314,7 +314,7 @@ export default function SupportDashboard() {
         </TabsContent>
 
         <TabsContent value="live-chat" className="space-y-6">
-          <Card>
+          <Card className="bg-white rounded-xl shadow-sm">
             <CardHeader>
               <CardTitle>Live Chat Support</CardTitle>
               <CardDescription>
@@ -353,7 +353,7 @@ export default function SupportDashboard() {
               </div>
               
               <div className="mt-6">
-                <Button className="w-full">
+                <Button className="w-full bg-[#025964] text-white hover:bg-[#025964]/90">
                   <MessageSquare className="mr-2 h-4 w-4" />
                   Start Live Chat Support
                 </Button>
@@ -367,7 +367,7 @@ export default function SupportDashboard() {
         </TabsContent>
 
         <TabsContent value="knowledge-base" className="space-y-6">
-          <Card>
+          <Card className="bg-white rounded-xl shadow-sm">
             <CardHeader>
               <CardTitle>Knowledge Base Management</CardTitle>
               <CardDescription>
@@ -380,7 +380,7 @@ export default function SupportDashboard() {
                 <p className="text-muted-foreground">
                   Knowledge base management interface coming soon
                 </p>
-                <Button className="mt-4">
+                <Button className="mt-4 bg-[#025964] text-white hover:bg-[#025964]/90">
                   Create Article
                 </Button>
               </div>

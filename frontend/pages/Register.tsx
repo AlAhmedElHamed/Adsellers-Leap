@@ -13,6 +13,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useI18n } from "../hooks/useI18n";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 import { cn } from "@/lib/utils";
+import Logo from "../components/Logo";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -124,8 +125,8 @@ export default function Register() {
 
   if (success) {
     return (
-      <div className={cn("min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4", isRTL && "rtl")}>
-        <Card className="w-full max-w-md shadow-lg">
+      <div className={cn("min-h-screen flex items-center justify-center bg-slate-50 p-4", isRTL && "rtl")}>
+        <Card className="w-full max-w-md shadow-lg bg-white rounded-xl">
           <CardHeader className="text-center">
             <div className="mx-auto h-12 w-12 bg-green-600 rounded-full flex items-center justify-center mb-4">
               <CheckCircle className="h-6 w-6 text-white" />
@@ -169,7 +170,7 @@ export default function Register() {
               </div>
             </div>
             
-            <Button asChild className="w-full">
+            <Button asChild className="w-full bg-[#025964] text-white hover:bg-[#025964]/90">
               <Link to="/login">Continue to Login</Link>
             </Button>
           </CardContent>
@@ -179,7 +180,7 @@ export default function Register() {
   }
 
   return (
-    <div className={cn("min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4", isRTL && "rtl")}>
+    <div className={cn("min-h-screen flex items-center justify-center bg-slate-50 p-4", isRTL && "rtl")}>
       <div className="w-full max-w-md space-y-6">
         {/* Language Switcher */}
         <div className={cn("flex justify-end", isRTL && "justify-start")}>
@@ -188,15 +189,14 @@ export default function Register() {
 
         {/* Logo and Header */}
         <div className="text-center">
-          <div className="mx-auto h-12 w-12 bg-blue-600 rounded-lg flex items-center justify-center mb-4">
-            <span className="text-white font-bold text-xl">AS</span>
+          <div className="flex justify-center mb-4">
+            <Logo />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900">AdSellers</h1>
           <p className="text-gray-600 mt-2">Join the AI-Powered Campaign Revolution</p>
         </div>
 
         {/* Registration Form */}
-        <Card className="shadow-lg">
+        <Card className="shadow-lg bg-white rounded-xl">
           <CardHeader className="space-y-1">
             <CardTitle className="text-2xl text-center">{t("auth.createAccount")}</CardTitle>
             <CardDescription className="text-center">
@@ -408,11 +408,11 @@ export default function Register() {
                   />
                   <Label htmlFor="terms" className="text-sm leading-5">
                     I agree to the{" "}
-                    <Link to="/terms" className="text-blue-600 hover:text-blue-500">
+                    <Link to="/terms" className="text-[#025964] hover:text-[#025964]/90">
                       Terms of Service
                     </Link>{" "}
                     and{" "}
-                    <Link to="/privacy" className="text-blue-600 hover:text-blue-500">
+                    <Link to="/privacy" className="text-[#025964] hover:text-[#025964]/90">
                       Privacy Policy
                     </Link>
                   </Label>
@@ -432,7 +432,7 @@ export default function Register() {
                 </div>
               </div>
 
-              <Button type="submit" className="w-full" disabled={isLoading}>
+              <Button type="submit" className="w-full bg-[#025964] text-white hover:bg-[#025964]/90" disabled={isLoading}>
                 {isLoading ? (
                   <>
                     <Loader2 className={cn("h-4 w-4 animate-spin", isRTL ? "ml-2" : "mr-2")} />
@@ -447,7 +447,7 @@ export default function Register() {
             <div className="mt-6 text-center">
               <p className="text-sm text-gray-600">
                 {t("auth.alreadyHaveAccount")}{" "}
-                <Link to="/login" className="text-blue-600 hover:text-blue-500 font-medium">
+                <Link to="/login" className="text-[#025964] hover:text-[#025964]/90 font-medium">
                   {t("auth.signIn")}
                 </Link>
               </p>

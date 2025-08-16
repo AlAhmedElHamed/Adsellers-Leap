@@ -39,7 +39,7 @@ export default function OptimizationCenter() {
         </TabsContent>
 
         <TabsContent value="testing">
-          <Card>
+          <Card className="bg-white rounded-xl shadow-sm">
             <CardHeader>
               <CardTitle>A/B Testing Management</CardTitle>
               <CardDescription>

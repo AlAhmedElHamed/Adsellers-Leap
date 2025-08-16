@@ -52,7 +52,7 @@ export default function SuperAdminDashboard() {
         <div className="h-8 w-48 bg-gray-200 rounded animate-pulse" />
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {[...Array(8)].map((_, i) => (
-            <Card key={i}>
+            <Card key={i} className="bg-white rounded-xl shadow-sm">
               <CardHeader>
                 <div className="h-4 w-20 bg-gray-200 rounded animate-pulse" />
               </CardHeader>
@@ -76,8 +76,8 @@ export default function SuperAdminDashboard() {
       </div>
 
       {/* Key Platform Metrics */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <Card className="bg-white rounded-xl shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Users</CardTitle>
             <Users className="h-4 w-4 text-muted-foreground" />
@@ -90,7 +90,7 @@ export default function SuperAdminDashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="bg-white rounded-xl shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Teams</CardTitle>
             <Shield className="h-4 w-4 text-muted-foreground" />
@@ -103,7 +103,7 @@ export default function SuperAdminDashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="bg-white rounded-xl shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Monthly Revenue</CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
@@ -118,7 +118,7 @@ export default function SuperAdminDashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="bg-white rounded-xl shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">System Health</CardTitle>
             <Activity className="h-4 w-4 text-muted-foreground" />
@@ -135,63 +135,6 @@ export default function SuperAdminDashboard() {
             </p>
           </CardContent>
         </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Campaigns</CardTitle>
-            <BarChart3 className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{formatNumber(platformStats?.totalCampaigns || 0)}</div>
-            <p className="text-xs text-muted-foreground">
-              Platform-wide campaigns
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Ad Spend</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {formatCurrency(platformStats?.totalSpend || 0)}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Managed through platform
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">API Calls</CardTitle>
-            <Database className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{formatNumber(platformStats?.apiCalls || 0)}</div>
-            <p className="text-xs text-muted-foreground">
-              This month
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Platform Status</CardTitle>
-            <Globe className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 bg-green-500 rounded-full" />
-              <span className="text-lg font-bold">Online</span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              99.9% uptime
-            </p>
-          </CardContent>
-        </Card>
       </div>
 
       <Tabs defaultValue="settings" className="space-y-6">
@@ -204,7 +147,7 @@ export default function SuperAdminDashboard() {
 
         <TabsContent value="settings" className="space-y-6">
           <div className="grid gap-6 md:grid-cols-2">
-            <Card>
+            <Card className="bg-white rounded-xl shadow-sm">
               <CardHeader>
                 <CardTitle>System Configuration</CardTitle>
                 <CardDescription>
@@ -242,7 +185,7 @@ export default function SuperAdminDashboard() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="bg-white rounded-xl shadow-sm">
               <CardHeader>
                 <CardTitle>Rate Limits</CardTitle>
                 <CardDescription>
@@ -278,7 +221,7 @@ export default function SuperAdminDashboard() {
 
         <TabsContent value="billing" className="space-y-6">
           <div className="grid gap-6 md:grid-cols-2">
-            <Card>
+            <Card className="bg-white rounded-xl shadow-sm">
               <CardHeader>
                 <CardTitle>Revenue Overview</CardTitle>
                 <CardDescription>
@@ -305,7 +248,7 @@ export default function SuperAdminDashboard() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="bg-white rounded-xl shadow-sm">
               <CardHeader>
                 <CardTitle>Plan Distribution</CardTitle>
                 <CardDescription>
@@ -334,7 +277,7 @@ export default function SuperAdminDashboard() {
 
         <TabsContent value="integrations" className="space-y-6">
           <div className="grid gap-6 md:grid-cols-2">
-            <Card>
+            <Card className="bg-white rounded-xl shadow-sm">
               <CardHeader>
                 <CardTitle>Third-Party Integrations</CardTitle>
                 <CardDescription>
@@ -368,7 +311,7 @@ export default function SuperAdminDashboard() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="bg-white rounded-xl shadow-sm">
               <CardHeader>
                 <CardTitle>API Configuration</CardTitle>
                 <CardDescription>
@@ -391,14 +334,14 @@ export default function SuperAdminDashboard() {
                   <p className="text-sm font-medium mb-2">Error Rate</p>
                   <span className="text-sm text-muted-foreground">0.02%</span>
                 </div>
-                <Button className="w-full">View API Logs</Button>
+                <Button className="w-full bg-[#025964] text-white hover:bg-[#025964]/90">View API Logs</Button>
               </CardContent>
             </Card>
           </div>
         </TabsContent>
 
         <TabsContent value="activity" className="space-y-6">
-          <Card>
+          <Card className="bg-white rounded-xl shadow-sm">
             <CardHeader>
               <CardTitle>Recent Platform Activity</CardTitle>
               <CardDescription>

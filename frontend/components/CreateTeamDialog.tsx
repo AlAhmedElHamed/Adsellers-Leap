@@ -114,7 +114,7 @@ export default function CreateTeamDialog({ open, onOpenChange, ownerId, onSucces
             <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={createMutation.isPending}>
+            <Button type="submit" disabled={createMutation.isPending} className="bg-[#025964] text-white hover:bg-[#025964]/90">
               {createMutation.isPending ? "Creating..." : "Create Team"}
             </Button>
           </DialogFooter>

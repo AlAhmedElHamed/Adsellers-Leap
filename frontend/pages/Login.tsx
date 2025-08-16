@@ -11,6 +11,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useI18n } from "../hooks/useI18n";
 import LanguageSwitcher from "../components/LanguageSwitcher";
 import { cn } from "@/lib/utils";
+import Logo from "../components/Logo";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -60,7 +61,7 @@ export default function Login() {
   };
 
   return (
-    <div className={cn("min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4", isRTL && "rtl")}>
+    <div className={cn("min-h-screen flex items-center justify-center bg-slate-50 p-4", isRTL && "rtl")}>
       <div className="w-full max-w-md space-y-6">
         {/* Language Switcher */}
         <div className={cn("flex justify-end", isRTL && "justify-start")}>
@@ -69,15 +70,14 @@ export default function Login() {
 
         {/* Logo and Header */}
         <div className="text-center">
-          <div className="mx-auto h-12 w-12 bg-blue-600 rounded-lg flex items-center justify-center mb-4">
-            <span className="text-white font-bold text-xl">AS</span>
+          <div className="flex justify-center mb-4">
+            <Logo />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900">AdSellers</h1>
           <p className="text-gray-600 mt-2">AI-Powered Campaign Automation</p>
         </div>
 
         {/* Login Form */}
-        <Card className="shadow-lg">
+        <Card className="shadow-lg bg-white rounded-xl">
           <CardHeader className="space-y-1">
             <CardTitle className="text-2xl text-center">{t("dashboard.welcome")}</CardTitle>
             <CardDescription className="text-center">
@@ -193,13 +193,13 @@ export default function Login() {
                 </div>
                 <Link
                   to="/forgot-password"
-                  className="text-sm text-blue-600 hover:text-blue-500"
+                  className="text-sm text-[#025964] hover:text-[#025964]/90"
                 >
                   {t("auth.forgotPassword")}
                 </Link>
               </div>
 
-              <Button type="submit" className="w-full" disabled={isLoading}>
+              <Button type="submit" className="w-full bg-[#025964] text-white hover:bg-[#025964]/90" disabled={isLoading}>
                 {isLoading ? (
                   <>
                     <Loader2 className={cn("h-4 w-4 animate-spin", isRTL ? "ml-2" : "mr-2")} />
@@ -214,7 +214,7 @@ export default function Login() {
             <div className="mt-6 text-center">
               <p className="text-sm text-gray-600">
                 {t("auth.dontHaveAccount")}{" "}
-                <Link to="/register" className="text-blue-600 hover:text-blue-500 font-medium">
+                <Link to="/register" className="text-[#025964] hover:text-[#025964]/90 font-medium">
                   {t("auth.register")}
                 </Link>
               </p>
@@ -223,12 +223,12 @@ export default function Login() {
         </Card>
 
         {/* Demo Accounts */}
-        <Card className="bg-blue-50 border-blue-200">
+        <Card className="bg-slate-100 border-slate-200">
           <CardHeader>
-            <CardTitle className="text-sm text-blue-900">Demo Accounts</CardTitle>
+            <CardTitle className="text-sm text-slate-800">Demo Accounts</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
-            <div className="text-xs text-blue-700">
+            <div className="text-xs text-slate-700">
               <p><strong>Super Admin:</strong> superadmin@adsellers.com</p>
               <p><strong>Admin:</strong> admin@adsellers.com</p>
               <p><strong>Agency:</strong> agency@example.com</p>

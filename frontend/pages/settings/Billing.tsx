@@ -16,7 +16,7 @@ export default function Billing() {
       <div className="grid gap-6 md:grid-cols-2">
         <SubscriptionManager />
 
-        <Card>
+        <Card className="bg-white rounded-xl shadow-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <FileText className="h-5 w-5" />

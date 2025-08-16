@@ -52,7 +52,7 @@ export default function MediaBuyerDashboard() {
         <div className="h-8 w-48 bg-gray-200 rounded animate-pulse" />
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {[...Array(6)].map((_, i) => (
-            <Card key={i}>
+            <Card key={i} className="bg-white rounded-xl shadow-sm">
               <CardHeader>
                 <div className="h-4 w-20 bg-gray-200 rounded animate-pulse" />
               </CardHeader>
@@ -90,7 +90,7 @@ export default function MediaBuyerDashboard() {
             <MessageSquare className="mr-2 h-4 w-4" />
             Support
           </Button>
-          <Button onClick={() => setShowCreateDialog(true)}>
+          <Button onClick={() => setShowCreateDialog(true)} className="bg-[#025964] text-white hover:bg-[#025964]/90">
             <Plus className="mr-2 h-4 w-4" />
             Create Campaign
           </Button>
@@ -98,8 +98,22 @@ export default function MediaBuyerDashboard() {
       </div>
 
       {/* Key Performance Metrics */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <Card className="bg-[#025964] text-white rounded-xl shadow-lg col-span-1 md:col-span-2 lg:col-span-1">
+          <CardHeader>
+            <CardTitle className="text-lg">Total Spend</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-4xl font-bold">
+              {formatCurrency(metrics?.totalSpent || 0)}
+            </div>
+            <p className="text-sm text-green-300 flex items-center">
+              <TrendingUp className="mr-1 h-4 w-4" />
+              Across all campaigns
+            </p>
+          </CardContent>
+        </Card>
+        <Card className="bg-white rounded-xl shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Active Campaigns</CardTitle>
             <Target className="h-4 w-4 text-muted-foreground" />
@@ -111,23 +125,7 @@ export default function MediaBuyerDashboard() {
             </p>
           </CardContent>
         </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Spend</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {formatCurrency(metrics?.totalSpent || 0)}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Across all campaigns
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
+        <Card className="bg-white rounded-xl shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Conversion Rate</CardTitle>
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
@@ -138,49 +136,6 @@ export default function MediaBuyerDashboard() {
             </div>
             <p className="text-xs text-muted-foreground">
               {formatNumber(metrics?.totalConversions || 0)} conversions
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">AI Recommendations</CardTitle>
-            <Brain className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{recommendations.length}</div>
-            <p className="text-xs text-muted-foreground">
-              Pending optimizations
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Avg. CTR</CardTitle>
-            <BarChart3 className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {((metrics?.averageCtr || 0) * 100).toFixed(2)}%
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {formatNumber(metrics?.totalClicks || 0)} total clicks
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Avg. CPC</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {formatCurrency(metrics?.averageCpc || 0)}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Cost per click
             </p>
           </CardContent>
         </Card>
@@ -195,7 +150,7 @@ export default function MediaBuyerDashboard() {
         </TabsList>
 
         <TabsContent value="campaigns" className="space-y-6">
-          <Card>
+          <Card className="bg-white rounded-xl shadow-sm">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
@@ -204,7 +159,7 @@ export default function MediaBuyerDashboard() {
                     Create, edit, and monitor your advertising campaigns
                   </CardDescription>
                 </div>
-                <Button onClick={() => setShowCreateDialog(true)}>
+                <Button onClick={() => setShowCreateDialog(true)} className="bg-[#025964] text-white hover:bg-[#025964]/90">
                   <Plus className="mr-2 h-4 w-4" />
                   New Campaign
                 </Button>
@@ -222,7 +177,7 @@ export default function MediaBuyerDashboard() {
                   <Target className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                   <p className="text-muted-foreground">No campaigns created yet</p>
                   <Button 
-                    className="mt-4" 
+                    className="mt-4 bg-[#025964] text-white hover:bg-[#025964]/90" 
                     onClick={() => setShowCreateDialog(true)}
                   >
                     <Plus className="mr-2 h-4 w-4" />
@@ -236,7 +191,7 @@ export default function MediaBuyerDashboard() {
                       <div className="flex items-center gap-4">
                         <div>
                           <Link to={`/media_buyer/campaigns/${campaign.id}`}>
-                            <h4 className="font-medium hover:text-blue-600 cursor-pointer">
+                            <h4 className="font-medium hover:text-[#025964] cursor-pointer">
                               {campaign.name}
                             </h4>
                           </Link>
@@ -281,7 +236,7 @@ export default function MediaBuyerDashboard() {
 
         <TabsContent value="ai-tools" className="space-y-6">
           <div className="grid gap-6 md:grid-cols-2">
-            <Card>
+            <Card className="bg-white rounded-xl shadow-sm">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Brain className="h-5 w-5" />
@@ -296,14 +251,14 @@ export default function MediaBuyerDashboard() {
                   Let our AI analyze your target audience, budget, and objectives to create 
                   high-performing campaigns automatically.
                 </p>
-                <Button className="w-full">
+                <Button className="w-full bg-[#025964] text-white hover:bg-[#025964]/90">
                   <Zap className="mr-2 h-4 w-4" />
                   Create AI Campaign
                 </Button>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="bg-white rounded-xl shadow-sm">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <TrendingUp className="h-5 w-5" />
@@ -330,7 +285,7 @@ export default function MediaBuyerDashboard() {
         </TabsContent>
 
         <TabsContent value="leads" className="space-y-6">
-          <Card>
+          <Card className="bg-white rounded-xl shadow-sm">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
@@ -393,7 +348,7 @@ export default function MediaBuyerDashboard() {
 
         <TabsContent value="performance" className="space-y-6">
           <div className="grid gap-6 md:grid-cols-2">
-            <Card>
+            <Card className="bg-white rounded-xl shadow-sm">
               <CardHeader>
                 <CardTitle>Performance Summary</CardTitle>
                 <CardDescription>
@@ -424,7 +379,7 @@ export default function MediaBuyerDashboard() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="bg-white rounded-xl shadow-sm">
               <CardHeader>
                 <CardTitle>Quick Actions</CardTitle>
                 <CardDescription>

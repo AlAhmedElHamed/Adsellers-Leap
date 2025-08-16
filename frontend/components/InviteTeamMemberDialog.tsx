@@ -196,7 +196,7 @@ export default function InviteTeamMemberDialog({
             <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={inviteMutation.isPending}>
+            <Button type="submit" disabled={inviteMutation.isPending} className="bg-[#025964] text-white hover:bg-[#025964]/90">
               {inviteMutation.isPending ? "Sending..." : "Send Invitation"}
             </Button>
           </DialogFooter>

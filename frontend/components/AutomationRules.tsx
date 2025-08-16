@@ -131,7 +131,7 @@ export default function AutomationRules() {
 
   if (isLoading) {
     return (
-      <Card>
+      <Card className="bg-white rounded-xl shadow-sm">
         <CardHeader>
           <div className="h-6 w-48 bg-gray-200 rounded animate-pulse" />
           <div className="h-4 w-64 bg-gray-200 rounded animate-pulse" />
@@ -152,7 +152,7 @@ export default function AutomationRules() {
   }
 
   return (
-    <Card>
+    <Card className="bg-white rounded-xl shadow-sm">
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
@@ -173,7 +173,7 @@ export default function AutomationRules() {
               <Zap className="mr-2 h-4 w-4" />
               {executeMutation.isPending ? "Executing..." : "Execute Now"}
             </Button>
-            <Button onClick={() => setShowCreateDialog(true)}>
+            <Button onClick={() => setShowCreateDialog(true)} className="bg-[#025964] text-white hover:bg-[#025964]/90">
               <Plus className="mr-2 h-4 w-4" />
               Create Rule
             </Button>
@@ -191,7 +191,7 @@ export default function AutomationRules() {
               Create rules to automatically manage your campaigns based on performance.
             </p>
             <Button 
-              className="mt-4" 
+              className="mt-4 bg-[#025964] text-white hover:bg-[#025964]/90" 
               onClick={() => setShowCreateDialog(true)}
             >
               <Plus className="mr-2 h-4 w-4" />

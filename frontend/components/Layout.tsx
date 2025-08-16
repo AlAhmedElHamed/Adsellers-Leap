@@ -44,6 +44,7 @@ import UserRoleIndicator from "./UserRoleIndicator";
 import { useAuth } from "../hooks/useAuth";
 import { useI18n } from "../hooks/useI18n";
 import type { UserRole } from "~backend/teams/types";
+import Logo from "./Logo";
 
 interface LayoutProps {
   children: ReactNode;
@@ -120,8 +121,8 @@ export default function Layout({ children }: LayoutProps) {
             className={cn(
               "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
               isActive
-                ? "bg-blue-100 text-blue-900"
-                : "text-gray-600 hover:bg-gray-100 hover:text-gray-900",
+                ? "bg-slate-100 text-[#025964] font-semibold"
+                : "text-slate-700 hover:bg-slate-100 hover:text-[#025964]",
               isRTL && "flex-row-reverse"
             )}
             onClick={() => setMobileMenuOpen(false)}
@@ -135,15 +136,15 @@ export default function Layout({ children }: LayoutProps) {
   );
 
   return (
-    <div className={cn("min-h-screen bg-gray-50", isRTL && "rtl")}>
+    <div className={cn("min-h-screen bg-slate-50", isRTL && "rtl")}>
       {/* Desktop Sidebar */}
       <div className={cn(
         "hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-72 lg:flex-col",
         isRTL ? "lg:right-0" : "lg:left-0"
       )}>
-        <div className="flex grow flex-col gap-y-5 overflow-y-auto bg-white px-6 pb-4 shadow-sm">
+        <div className="flex grow flex-col gap-y-5 overflow-y-auto bg-white px-6 pb-4 border-r border-slate-200">
           <div className="flex h-16 shrink-0 items-center">
-            <h1 className="text-xl font-bold text-gray-900">AdSellers</h1>
+            <Logo />
           </div>
           <nav className="flex flex-1 flex-col">
             <ul role="list" className="flex flex-1 flex-col gap-y-7">
@@ -189,7 +190,7 @@ export default function Layout({ children }: LayoutProps) {
           </SheetTrigger>
           <SheetContent side={isRTL ? "right" : "left"} className="w-72">
             <div className="flex h-16 shrink-0 items-center">
-              <h1 className="text-xl font-bold text-gray-900">AdSellers</h1>
+              <Logo />
             </div>
             <nav className="flex flex-1 flex-col mt-6">
               <ul role="list" className="flex flex-1 flex-col gap-y-7">
@@ -222,7 +223,7 @@ export default function Layout({ children }: LayoutProps) {
           </SheetContent>
         </Sheet>
         <div className="flex-1 text-sm font-semibold leading-6 text-gray-900">
-          AdSellers
+          <Logo />
         </div>
       </div>
 
@@ -230,7 +231,7 @@ export default function Layout({ children }: LayoutProps) {
       <div className={cn("lg:pl-72", isRTL && "lg:pl-0 lg:pr-72")}>
         {/* Top Header */}
         <div className={cn(
-          "sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8",
+          "sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-slate-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8",
           isRTL && "flex-row-reverse"
         )}>
           <div className={cn("flex flex-1 gap-x-4 self-stretch lg:gap-x-6", isRTL && "flex-row-reverse")}>

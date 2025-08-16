@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import type { UserRole } from "~backend/teams/types";
-import { Crown, Shield, Users, Settings } from "lucide-react";
+import { Crown, Shield, Users, Settings, Building } from "lucide-react";
 
 interface UserRoleIndicatorProps {
   role: UserRole;
@@ -9,42 +9,20 @@ interface UserRoleIndicatorProps {
 
 export default function UserRoleIndicator({ role, size = "md" }: UserRoleIndicatorProps) {
   const getRoleConfig = (role: UserRole) => {
+    const baseStyle = "bg-slate-100 text-slate-700";
     switch (role) {
+      case "superadmin":
+        return { label: "Super Admin", color: baseStyle, icon: Crown, description: "Full system access" };
       case "admin":
-        return {
-          label: "Admin",
-          color: "bg-red-100 text-red-800",
-          icon: Crown,
-          description: "Full system access"
-        };
+        return { label: "Admin", color: baseStyle, icon: Shield, description: "Full system access" };
       case "agency":
-        return {
-          label: "Agency",
-          color: "bg-purple-100 text-purple-800",
-          icon: Shield,
-          description: "Team & client management"
-        };
+        return { label: "Agency", color: baseStyle, icon: Building, description: "Team & client management" };
       case "media_buyer":
-        return {
-          label: "Media Buyer",
-          color: "bg-blue-100 text-blue-800",
-          icon: Users,
-          description: "Campaign execution"
-        };
+        return { label: "Media Buyer", color: baseStyle, icon: Users, description: "Campaign execution" };
       case "support":
-        return {
-          label: "Support",
-          color: "bg-green-100 text-green-800",
-          icon: Settings,
-          description: "Support & assistance"
-        };
+        return { label: "Support", color: baseStyle, icon: Settings, description: "Support & assistance" };
       default:
-        return {
-          label: "User",
-          color: "bg-gray-100 text-gray-800",
-          icon: Users,
-          description: "Basic access"
-        };
+        return { label: "User", color: baseStyle, icon: Users, description: "Basic access" };
     }
   };
 

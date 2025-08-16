@@ -13,7 +13,7 @@ export default function SystemHealth() {
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <SystemHealthMonitor />
-        <Card>
+        <Card className="bg-white rounded-xl shadow-sm">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <AlertTriangle className="h-5 w-5" />
