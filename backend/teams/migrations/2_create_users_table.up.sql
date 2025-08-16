@@ -12,11 +12,12 @@ CREATE TABLE users (
     "canCreateCampaigns": true,
     "canEditCampaigns": true,
     "canDeleteCampaigns": false,
+    "canUseAI": true,
+    "canAccessSupport": true,
     "canViewAnalytics": true,
     "canManageLeads": true,
     "canViewReports": true,
-    "canManageAutomation": false,
-    "canAccessSupport": true
+    "canManageAutomation": false
   }'::jsonb,
   created_at TIMESTAMP NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMP NOT NULL DEFAULT NOW()

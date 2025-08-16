@@ -9,7 +9,10 @@ import {
   Menu,
   Search,
   Settings,
-  UserCheck
+  UserCheck,
+  Shield,
+  Database,
+  MessageSquare
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,13 +27,17 @@ interface LayoutProps {
   children: ReactNode;
 }
 
+// For demo purposes, we'll show all navigation items
+// In a real app, this would be filtered based on user role
 const navigation = [
-  { name: "Dashboard", href: "/", icon: BarChart3 },
-  { name: "Campaigns", href: "/campaigns", icon: Target },
-  { name: "Leads", href: "/leads", icon: Users },
-  { name: "Analytics", href: "/analytics", icon: TrendingUp },
-  { name: "Team", href: "/team", icon: UserCheck },
-  { name: "Settings", href: "/settings", icon: Settings },
+  { name: "Dashboard", href: "/", icon: BarChart3, roles: ["superadmin", "admin", "agency", "media_buyer", "support"] },
+  { name: "Campaigns", href: "/campaigns", icon: Target, roles: ["admin", "agency", "media_buyer"] },
+  { name: "Leads", href: "/leads", icon: Users, roles: ["agency", "media_buyer", "support"] },
+  { name: "Analytics", href: "/analytics", icon: TrendingUp, roles: ["admin", "agency", "media_buyer"] },
+  { name: "Team", href: "/team", icon: UserCheck, roles: ["agency"] },
+  { name: "Platform", href: "/platform", icon: Database, roles: ["superadmin"] },
+  { name: "Support", href: "/support", icon: MessageSquare, roles: ["admin", "support"] },
+  { name: "Settings", href: "/settings", icon: Settings, roles: ["superadmin", "admin", "agency", "media_buyer", "support"] },
 ];
 
 export default function Layout({ children }: LayoutProps) {

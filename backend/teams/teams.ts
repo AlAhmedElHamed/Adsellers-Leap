@@ -1,12 +1,13 @@
 import { api, APIError } from "encore.dev/api";
 import { Query } from "encore.dev/api";
 import { teamsDB } from "./db";
-import type { Team, TeamMember, UserRole, UserPermissions } from "./types";
+import type { Team, TeamMember, UserRole, UserPermissions, PlanType, PlanLimits } from "./types";
 
 export interface CreateTeamRequest {
   name: string;
   description?: string;
   ownerId: string;
+  planType?: PlanType;
 }
 
 export interface ListTeamsRequest {
@@ -24,6 +25,7 @@ export interface UpdateTeamRequest {
   id: string;
   name?: string;
   description?: string;
+  planType?: PlanType;
 }
 
 export interface GetTeamRequest {
@@ -69,10 +71,14 @@ export interface RemoveTeamMemberRequest {
 export const createTeam = api<CreateTeamRequest, Team>(
   { expose: true, method: "POST", path: "/teams" },
   async (req) => {
+    const planType = req.planType || "starter";
+    const planLimits = getDefaultPlanLimits(planType);
+    
     const team = await teamsDB.queryRow<Team>`
-      INSERT INTO teams (name, description, owner_id)
-      VALUES (${req.name}, ${req.description || null}, ${req.ownerId})
+      INSERT INTO teams (name, description, owner_id, plan_type, plan_limits)
+      VALUES (${req.name}, ${req.description || null}, ${req.ownerId}, ${planType}, ${JSON.stringify(planLimits)})
       RETURNING id, name, description, owner_id as "ownerId", member_count as "memberCount", 
+                plan_type as "planType", plan_limits as "planLimits",
                 created_at as "createdAt", updated_at as "updatedAt"
     `;
     
@@ -80,21 +86,10 @@ export const createTeam = api<CreateTeamRequest, Team>(
       throw APIError.internal("failed to create team");
     }
     
-    // Add the owner as a team member
+    // Add the owner as a team member with agency role
     await teamsDB.exec`
       INSERT INTO team_members (team_id, user_id, role, permissions)
-      VALUES (${team.id}, ${req.ownerId}, 'admin', ${JSON.stringify({
-        canManageTeam: true,
-        canManageClients: true,
-        canCreateCampaigns: true,
-        canEditCampaigns: true,
-        canDeleteCampaigns: true,
-        canViewAnalytics: true,
-        canManageLeads: true,
-        canViewReports: true,
-        canManageAutomation: true,
-        canAccessSupport: true,
-      })})
+      VALUES (${team.id}, ${req.ownerId}, 'agency', ${JSON.stringify(getDefaultPermissions("agency"))})
     `;
     
     // Update user's team_id
@@ -125,6 +120,7 @@ export const listTeams = api<ListTeamsRequest, ListTeamsResponse>(
     
     const teams = await teamsDB.rawQueryAll<Team>(
       `SELECT id, name, description, owner_id as "ownerId", member_count as "memberCount", 
+              plan_type as "planType", plan_limits as "planLimits",
               created_at as "createdAt", updated_at as "updatedAt"
        FROM teams ${whereClause}
        ORDER BY created_at DESC
@@ -150,6 +146,7 @@ export const getTeam = api<GetTeamRequest, Team>(
   async (req) => {
     const team = await teamsDB.queryRow<Team>`
       SELECT id, name, description, owner_id as "ownerId", member_count as "memberCount", 
+             plan_type as "planType", plan_limits as "planLimits",
              created_at as "createdAt", updated_at as "updatedAt"
       FROM teams
       WHERE id = ${req.id}
@@ -183,6 +180,18 @@ export const updateTeam = api<UpdateTeamRequest, Team>(
       paramIndex++;
     }
     
+    if (req.planType !== undefined) {
+      updates.push(`plan_type = $${paramIndex}`);
+      params.push(req.planType);
+      paramIndex++;
+      
+      // Update plan limits when plan type changes
+      const planLimits = getDefaultPlanLimits(req.planType);
+      updates.push(`plan_limits = $${paramIndex}`);
+      params.push(JSON.stringify(planLimits));
+      paramIndex++;
+    }
+    
     if (updates.length === 0) {
       throw APIError.invalidArgument("no fields to update");
     }
@@ -194,6 +203,7 @@ export const updateTeam = api<UpdateTeamRequest, Team>(
        SET ${updates.join(", ")}
        WHERE id = $${paramIndex}
        RETURNING id, name, description, owner_id as "ownerId", member_count as "memberCount", 
+                 plan_type as "planType", plan_limits as "planLimits",
                  created_at as "createdAt", updated_at as "updatedAt"`,
       ...params, req.id
     );
@@ -364,31 +374,66 @@ export const removeTeamMember = api<RemoveTeamMemberRequest, void>(
 
 function getDefaultPermissions(role: UserRole): UserPermissions {
   switch (role) {
-    case "admin":
+    case "superadmin":
       return {
+        canManagePlatform: true,
+        canManageBilling: true,
+        canManageApiConfig: true,
+        canViewSystemMetrics: true,
+        canManageAllAgencies: true,
+        canViewAllCampaigns: true,
+        canModifyAllCampaigns: true,
+        canManageSupportTickets: true,
+        canAccessLiveChat: true,
         canManageTeam: true,
         canManageClients: true,
+        canManageTeamInvitations: true,
+        canViewTeamAnalytics: true,
+        canManageTeamBilling: true,
+        canCreateCampaigns: true,
+        canEditCampaigns: true,
+        canDeleteCampaigns: true,
+        canUseAI: true,
+        canAccessSupport: true,
+        canViewAnalytics: true,
+        canManageLeads: true,
+        canViewReports: true,
+        canManageAutomation: true,
+      };
+    case "admin":
+      return {
+        canManageAllAgencies: true,
+        canViewAllCampaigns: true,
+        canModifyAllCampaigns: true,
+        canManageSupportTickets: true,
+        canAccessLiveChat: true,
+        canManageTeam: false,
+        canManageClients: false,
         canCreateCampaigns: true,
         canEditCampaigns: true,
         canDeleteCampaigns: true,
         canViewAnalytics: true,
         canManageLeads: true,
         canViewReports: true,
-        canManageAutomation: true,
+        canManageAutomation: false,
         canAccessSupport: true,
       };
     case "agency":
       return {
         canManageTeam: true,
         canManageClients: true,
+        canManageTeamInvitations: true,
+        canViewTeamAnalytics: true,
+        canManageTeamBilling: true,
         canCreateCampaigns: true,
         canEditCampaigns: true,
         canDeleteCampaigns: true,
+        canUseAI: true,
+        canAccessSupport: true,
         canViewAnalytics: true,
         canManageLeads: true,
         canViewReports: true,
         canManageAutomation: true,
-        canAccessSupport: true,
       };
     case "media_buyer":
       return {
@@ -397,11 +442,12 @@ function getDefaultPermissions(role: UserRole): UserPermissions {
         canCreateCampaigns: true,
         canEditCampaigns: true,
         canDeleteCampaigns: false,
+        canUseAI: true,
+        canAccessSupport: true,
         canViewAnalytics: true,
         canManageLeads: true,
         canViewReports: true,
         canManageAutomation: false,
-        canAccessSupport: true,
       };
     case "support":
       return {
@@ -410,11 +456,11 @@ function getDefaultPermissions(role: UserRole): UserPermissions {
         canCreateCampaigns: false,
         canEditCampaigns: false,
         canDeleteCampaigns: false,
+        canAccessSupport: true,
         canViewAnalytics: true,
         canManageLeads: true,
         canViewReports: true,
         canManageAutomation: false,
-        canAccessSupport: true,
       };
     default:
       return {
@@ -429,5 +475,52 @@ function getDefaultPermissions(role: UserRole): UserPermissions {
         canManageAutomation: false,
         canAccessSupport: true,
       };
+  }
+}
+
+function getDefaultPlanLimits(planType: PlanType): PlanLimits {
+  switch (planType) {
+    case "starter":
+      return {
+        maxTeamMembers: 5,
+        maxClients: 3,
+        maxCampaigns: 10,
+        maxMonthlySpend: 10000,
+        aiCreditsPerMonth: 100,
+        supportLevel: "basic",
+        features: ["basic_analytics", "campaign_management", "lead_tracking"]
+      };
+    case "professional":
+      return {
+        maxTeamMembers: 25,
+        maxClients: 15,
+        maxCampaigns: 50,
+        maxMonthlySpend: 50000,
+        aiCreditsPerMonth: 500,
+        supportLevel: "priority",
+        features: ["advanced_analytics", "ai_optimization", "automation_rules", "team_collaboration"]
+      };
+    case "enterprise":
+      return {
+        maxTeamMembers: 100,
+        maxClients: 50,
+        maxCampaigns: 200,
+        maxMonthlySpend: 200000,
+        aiCreditsPerMonth: 2000,
+        supportLevel: "dedicated",
+        features: ["custom_integrations", "white_label", "advanced_reporting", "dedicated_support"]
+      };
+    case "custom":
+      return {
+        maxTeamMembers: -1, // Unlimited
+        maxClients: -1,
+        maxCampaigns: -1,
+        maxMonthlySpend: -1,
+        aiCreditsPerMonth: -1,
+        supportLevel: "dedicated",
+        features: ["everything", "custom_development", "sla_guarantee"]
+      };
+    default:
+      return getDefaultPlanLimits("starter");
   }
 }
