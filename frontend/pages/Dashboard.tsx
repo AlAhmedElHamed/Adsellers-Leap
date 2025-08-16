@@ -55,8 +55,8 @@ export default function Dashboard() {
                 </SelectItem>
                 <SelectItem value="support">
                   <div className="flex flex-col items-start">
-                    <span className="font-medium">Support</span>
-                    <span className="text-xs text-muted-foreground">Customer assistance</span>
+                    <span className="font-medium">Tech Support</span>
+                    <span className="text-xs text-muted-foreground">Customer assistance & diagnostics</span>
                   </div>
                 </SelectItem>
               </SelectContent>

@@ -5,6 +5,7 @@ import SuperAdminDashboard from "./SuperAdminDashboard";
 import AdminDashboard from "./AdminDashboard";
 import AgencyDashboard from "./AgencyDashboard";
 import MediaBuyerDashboard from "./MediaBuyerDashboard";
+import SupportDashboard from "./SupportDashboard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AlertTriangle } from "lucide-react";
 
@@ -31,25 +32,7 @@ export default function RoleDashboard({ userRole, userId }: RoleDashboardProps) 
       return <MediaBuyerDashboard />;
     
     case "support":
-      return (
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5" />
-              Support Dashboard
-            </CardTitle>
-            <CardDescription>
-              Support role dashboard is under development
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">
-              The support dashboard will include ticket management, live chat, 
-              and customer assistance tools.
-            </p>
-          </CardContent>
-        </Card>
-      );
+      return <SupportDashboard />;
     
     default:
       return (
